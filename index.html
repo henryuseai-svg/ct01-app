@@ -87,7 +87,8 @@
     <div class="actions">
       <button class="btn primary" id="btn-save">💾 Lưu</button>
       <button class="btn" id="btn-docx">⬇ DOCX</button>
-      <button class="btn" id="btn-preview">👁 Xem / In PDF</button>
+      <button class="btn" id="btn-preview" title="Xem trước / In PDF">👁 PDF</button>
+      <button class="btn" id="btn-dvc" title="Chép dữ liệu để điền lên Cổng dịch vụ công">📋 DVC</button>
     </div>
   </section>
 
@@ -111,6 +112,17 @@
       <button class="btn primary" id="btn-save-settings">Lưu cài đặt</button>
     </div>
     <div class="card">
+      <h2>Điền lên Cổng dịch vụ công</h2>
+      <p class="muted">Cài một lần trên máy tính: hiện thanh dấu trang (Ctrl+Shift+B) rồi <b>kéo nút xanh dưới đây lên thanh dấu trang</b>. Khi app cập nhật, xoá dấu trang cũ và kéo lại.</p>
+      <p><a id="dvc-bm" class="btn primary" href="#">📋 Điền CT01</a></p>
+      <ol class="muted">
+        <li>Trong phiếu, bấm <b>📋 DVC</b> để chép dữ liệu.</li>
+        <li>Mở trang khai báo trên Cổng DVC (Thường trú, Tạm trú, Tách hộ, Xác nhận cư trú…), chọn thủ tục và trường hợp.</li>
+        <li>Bấm dấu trang <b>📋 Điền CT01</b>. Nếu trình duyệt hỏi quyền xem bộ nhớ tạm thì chọn Cho phép (hoặc dán dữ liệu vào ô hiện ra).</li>
+        <li>Các ô đã điền có viền xanh. Tự chọn Tỉnh/Xã, kiểm tra lại toàn bộ rồi mới bấm Nộp. Script không tự nộp.</li>
+      </ol>
+    </div>
+    <div class="card">
       <h2>Sao lưu dữ liệu</h2>
       <p class="muted">Dữ liệu chỉ nằm trong trình duyệt của thiết bị này. Hãy sao lưu thường xuyên; xoá dữ liệu trình duyệt sẽ mất phiếu.</p>
       <button class="btn" id="btn-export">⬇ Xuất file sao lưu</button>
@@ -120,11 +132,21 @@
   </section>
 </main>
 
+<!-- Quan hệ với chủ hộ: đúng 77 lựa chọn trên Cổng dịch vụ công (để điền khớp), mục hay dùng lên đầu -->
 <datalist id="dl-qh">
-  <option>Chủ hộ</option><option>Vợ</option><option>Chồng</option><option>Con đẻ</option><option>Con nuôi</option>
-  <option>Cha đẻ</option><option>Mẹ đẻ</option><option>Anh ruột</option><option>Chị ruột</option><option>Em ruột</option>
-  <option>Cháu ruột</option><option>Ông nội</option><option>Bà nội</option><option>Ông ngoại</option><option>Bà ngoại</option>
-  <option>Con dâu</option><option>Con rể</option><option>Ở nhờ</option><option>Ở thuê</option>
+  <option>Chủ hộ</option><option>Vợ</option><option>Chồng</option><option>Con đẻ</option><option>Con nuôi</option><option>Con dâu</option>
+  <option>Con rể</option><option>Cha đẻ</option><option>Mẹ đẻ</option><option>Cháu nội</option><option>Cháu ngoại</option><option>Anh ruột</option>
+  <option>Chị ruột</option><option>Em ruột</option><option>Ông nội</option><option>Bà nội</option><option>Ông ngoại</option><option>Bà ngoại</option>
+  <option>Người ở nhờ</option><option>Người thuê nhà</option><option>Anh</option><option>Anh chồng</option><option>Anh họ</option><option>Anh rể</option>
+  <option>Anh vợ</option><option>Ba</option><option>Bà</option><option>Bác</option><option>Bạn</option><option>Bố</option>
+  <option>Cậu</option><option>Cha</option><option>Cha chồng</option><option>Cha nuôi</option><option>Cha vợ</option><option>Cháu</option>
+  <option>Cháu dâu</option><option>Cháu họ</option><option>Cháu rể</option><option>Chắt</option><option>Chị</option><option>Chị chồng</option>
+  <option>Chị dâu</option><option>Chị họ</option><option>Chị vợ</option><option>Chú</option><option>Chưa có thông tin</option><option>Con</option>
+  <option>Con chồng</option><option>Con vợ</option><option>Cô</option><option>Cụ</option><option>Cùng ở thuê</option><option>Dì</option>
+  <option>Đồng nghiệp - CA</option><option>Đồng nghiệp - QĐ</option><option>Em</option><option>Em chồng</option><option>Em dâu</option><option>Em họ</option>
+  <option>Em rể</option><option>Em vợ</option><option>Khác</option><option>Mẹ</option><option>Mẹ chồng</option><option>Mẹ nuôi</option>
+  <option>Mẹ vợ</option><option>Người được chăm sóc</option><option>Người được giám hộ</option><option>Người được nuôi dưỡng</option><option>Người được trợ giúp</option><option>Người giám hộ</option>
+  <option>Người mượn nhà</option><option>Nhân khẩu tập thể</option><option>Ông</option><option>Thím</option><option>Tía</option>
 </datalist>
 
 <!-- Hộp quét QR / tìm danh bạ -->

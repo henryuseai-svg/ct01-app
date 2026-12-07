@@ -897,6 +897,19 @@ $('#btn-print').onclick = async () => {
   document.title = old;
 };
 $('#preview-close').onclick = () => $('#preview-dlg').close();
+
+/* ---------- Điền lên Cổng dịch vụ công: chép dữ liệu + bookmarklet (dvc-fill.js) ---------- */
+$('#btn-dvc').onclick = async () => {
+  if (!confirmComplete('chép cho DVC')) return;
+  const f = readForm();
+  const data = { td: f.td, ch: f.ch, tv: f.tv.filter(t => t.ten || t.cc), nd: f.nd, ndLoai: f.ndLoai, ndThon: (f.ndThon || '').replace(/^thôn\s+/i, '') };
+  try {
+    await navigator.clipboard.writeText('CT01DVC:' + JSON.stringify(data));
+    toast('✓ Đã chép. Mở trang khai trên Cổng DVC rồi bấm dấu trang "📋 Điền CT01"', true);
+  } catch { toast('Không chép được vào bộ nhớ tạm'); }
+};
+fetch('dvc-fill.js').then(r => r.text()).then(code => { $('#dvc-bm').href = 'javascript:' + encodeURIComponent(code); }).catch(() => { });
+$('#dvc-bm').onclick = e => { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang (không bấm ở đây)'); };
 window.addEventListener('resize', () => { if ($('#preview-dlg').open) fitPreview(); });
 
 $('#tab-form').addEventListener('input', e => {
