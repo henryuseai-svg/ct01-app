@@ -898,18 +898,19 @@ $('#btn-print').onclick = async () => {
 };
 $('#preview-close').onclick = () => $('#preview-dlg').close();
 
-/* ---------- Điền lên Cổng dịch vụ công: chép dữ liệu + bookmarklet (dvc-fill.js) ---------- */
+/* ---------- Điền lên Cổng dịch vụ công: chép đoạn code (dữ liệu phiếu + dvc-fill.js) để dán vào Console ---------- */
 $('#btn-dvc').onclick = async () => {
-  if (!confirmComplete('chép cho DVC')) return;
+  if (!confirmComplete('chép code cho DVC')) return;
   const f = readForm();
   const data = { td: f.td, ch: f.ch, tv: f.tv.filter(t => t.ten || t.cc), nd: f.nd, ndLoai: f.ndLoai, ndThon: (f.ndThon || '').replace(/^thôn\s+/i, '') };
   try {
-    await navigator.clipboard.writeText('CT01DVC:' + JSON.stringify(data));
-    toast('✓ Đã chép. Mở trang khai trên Cổng DVC rồi bấm dấu trang "📋 Điền CT01"', true);
-  } catch { toast('Không chép được vào bộ nhớ tạm'); }
+    const code = await (await fetch('dvc-fill.js')).text();
+    // ký tự xuống dòng đặc biệt (U+2028/2029) được viết thành \uXXXX để dòng dữ liệu luôn hợp lệ khi dán vào Console
+    const json = JSON.stringify(data).replace(new RegExp(String.fromCharCode(0x2028) + '|' + String.fromCharCode(0x2029), 'g'), c => '\\u' + c.charCodeAt(0).toString(16));
+    await navigator.clipboard.writeText(`window.CT01_DATA = ${json};\n${code}`);
+    toast('✓ Đã chép code. Mở trang khai trên DVC, nhấn F12 → Console → dán → Enter', true);
+  } catch { toast('Không chép được code vào bộ nhớ tạm'); }
 };
-fetch('dvc-fill.js').then(r => r.text()).then(code => { $('#dvc-bm').href = 'javascript:' + encodeURIComponent(code); }).catch(() => { });
-$('#dvc-bm').onclick = e => { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang (không bấm ở đây)'); };
 window.addEventListener('resize', () => { if ($('#preview-dlg').open) fitPreview(); });
 
 $('#tab-form').addEventListener('input', e => {

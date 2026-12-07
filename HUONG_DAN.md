@@ -19,13 +19,13 @@ GitHub Pages tự cập nhật sau khoảng 1 phút.
 
 ## Điền lên Cổng dịch vụ công (dvc-fill.js)
 
-Cài 1 lần: vào **Cài đặt → Điền lên Cổng dịch vụ công**, kéo nút **📋 Điền CT01** lên thanh dấu trang.
-Dùng: bấm **📋 DVC** trong phiếu → mở trang khai trên Cổng DVC, chọn thủ tục → bấm dấu trang.
+Dùng: bấm **📋 DVC** trong phiếu (app chép sẵn đoạn code kèm dữ liệu) → mở trang khai trên Cổng DVC, chọn thủ tục
+→ nhấn **F12 → Console**, dán, Enter (lần đầu Chrome yêu cầu gõ `allow pasting` rồi Enter).
 
 - Nhận 2 khung trang: Thường trú / Tách hộ / Xác nhận cư trú (chung mã ô) và Tạm trú.
 - Điền: họ tên, ngày sinh, giới tính, số ĐDCN, SĐT, email, chủ hộ, quan hệ, nội dung đề nghị, thôn (khi đăng ký thường trú/tạm trú), bảng thành viên.
 - Không điền: tỉnh/xã, ngày tạm trú, lệ phí, giấy tờ. **Không bấm Nộp.**
-- Cổng đổi mã ô thì sửa `dvc-fill.js`, đẩy lên, rồi kéo lại dấu trang.
+- Cổng đổi mã ô thì sửa `dvc-fill.js` rồi đẩy lên; không cần cài gì thêm.
 
 ## Mở app bằng biểu tượng
 

@@ -1,21 +1,16 @@
-// Điền dữ liệu tờ khai CT01 (chép từ app bằng nút "📋 DVC") vào trang khai báo trên Cổng dịch vụ công Bộ Công an.
-// Chạy dưới dạng bookmarklet trên trang khai báo. Chỉ điền ô, KHÔNG bấm nộp: người dùng tự kiểm tra rồi nộp.
+// Điền dữ liệu tờ khai CT01 vào trang khai báo trên Cổng dịch vụ công Bộ Công an.
+// App (nút "📋 DVC") chép sẵn: dòng `window.CT01_DATA = {...};` + toàn bộ file này. Dán vào Console (F12) của trang khai báo.
+// Chỉ điền ô, KHÔNG bấm nộp: người dùng tự kiểm tra rồi nộp.
 // Hỗ trợ 2 khung trang: Thường trú / Tách hộ / Xác nhận cư trú (chung mã ô) và Tạm trú.
 (async () => {
-  const PREFIX = 'CT01DVC:';
   const byId = id => document.getElementById(id);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const jq = window.jQuery;
   const page = byId('txtHH_PERSON_FULLNAME') ? 'tamtru' : byId('txtHH_HEAD_FULLNAME') ? 'thuongtru' : null;
   if (!page) { alert('CT01: không nhận ra trang khai báo cư trú. Hãy mở trang khai (đã chọn thủ tục) rồi bấm lại.'); return; }
 
-  // Lấy dữ liệu: đọc bộ nhớ tạm, trình duyệt không cho thì hỏi người dùng dán vào
-  let raw = '';
-  try { raw = await navigator.clipboard.readText(); } catch { }
-  if (!raw.startsWith(PREFIX)) raw = prompt('CT01: dán dữ liệu đã chép từ app (Ctrl+V) rồi bấm OK') || '';
-  if (!raw.startsWith(PREFIX)) { alert('CT01: không có dữ liệu. Trong app CT01 bấm "📋 DVC" trước.'); return; }
-  let d;
-  try { d = JSON.parse(raw.slice(PREFIX.length)); } catch { alert('CT01: dữ liệu bị hỏng, hãy chép lại từ app.'); return; }
+  const d = window.CT01_DATA;
+  if (!d) { alert('CT01: không có dữ liệu. Trong app CT01 bấm "📋 DVC" rồi dán TOÀN BỘ vào Console.'); return; }
 
   const done = [], skipped = [];
   const norm = s => String(s ?? '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');

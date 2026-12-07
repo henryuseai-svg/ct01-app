@@ -1,7 +1,7 @@
 // Cho app chạy không cần mạng sau lần mở đầu tiên.
 // File của app: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu.
 // Thư viện CDN (đã ghim phiên bản) và phông chữ: dùng bản đã lưu.
-const CACHE = 'ct01-v12';
+const CACHE = 'ct01-v13';
 const APP = ['./', 'index.html', 'style.css', 'app.js', 'dvc-fill.js', 'manifest.webmanifest', 'icon.svg', 'templates/CT01.docx'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js',
