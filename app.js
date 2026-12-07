@@ -3,6 +3,11 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const MAX_TV = 10;
 const TEMPLATE_URL = 'templates/CT01.docx';
+// Ô ký trên tờ khai (mã khớp {{KÝ ..}} / {{TÊN KÝ ..}} trong mẫu Word)
+const SIGNERS = [['NKK', 'Người kê khai'], ['CH', 'Chủ hộ'], ['CSH', 'Chủ sở hữu chỗ ở hợp pháp'], ['GH', 'Cha, mẹ hoặc người giám hộ']];
+// Nội dung đề nghị: loại thủ tục có sẵn; 2 loại đầu ghi kèm "tại thôn ..."
+const ND_THON = ['Đăng ký thường trú', 'Đăng ký tạm trú'];
+const ND_FIXED = [...ND_THON, 'Tách hộ', 'Xác nhận thông tin về cư trú', 'Xóa đăng ký thường trú', 'Thay đổi chủ hộ'];
 
 /* ---------- IndexedDB ---------- */
 const dbp = new Promise((res, rej) => {
@@ -95,16 +100,102 @@ function readForm() {
     else if (path.length === 2) f[path[0]][path[1]] = v;
     else f[path[0]] = v;
   });
+  f.ky = structuredClone(sigs);
   return f;
 }
 function fillForm(f) {
+  if (f.ndLoai && !$(`#nd-loai option[value="${CSS.escape(f.ndLoai)}"]`)) $('#nd-loai').add(new Option(f.ndLoai, f.ndLoai));
   $$('#tab-form [data-k]:not([data-k^="tv."])').forEach(el => {
     const [a, b] = el.dataset.k.split('.');
     el.value = (b ? f[a]?.[b] : f[a]) || '';
   });
+  $('#nd-thon-wrap').hidden = !ND_THON.includes(f.ndLoai);
   renderTV(f.tv || []);
+  sigs = structuredClone(f.ky || {});
+  renderSigns();
   validateAll();
 }
+
+/* ---------- Nội dung đề nghị theo loại thủ tục ---------- */
+async function loadNdOptions() {
+  const khac = (await db.get('settings', 'ndKhac')) || [];
+  const sel = $('#nd-loai'), cur = sel.value;
+  sel.innerHTML = '<option value="">— Chọn loại thủ tục —</option>'
+    + ND_FIXED.map(t => `<option>${esc(t)}</option>`).join('')
+    + (khac.length ? `<optgroup label="Đã lưu">${khac.map(t => `<option>${esc(t)}</option>`).join('')}</optgroup>` : '')
+    + '<option value="__khac">Khác… (tự ghi, lưu cho lần sau)</option>';
+  sel.value = cur;
+  const thon = (await db.get('settings', 'thonList')) || [];
+  $('#dl-thon').innerHTML = thon.map(t => `<option value="${esc(t)}">`).join('');
+}
+function composeNd() {
+  const loai = $('#nd-loai').value, nd = $('[data-k="nd"]');
+  $('#nd-thon-wrap').hidden = !ND_THON.includes(loai);
+  if (loai === '__khac') { nd.value = ''; nd.focus(); return; }
+  if (!loai) return;
+  const thon = norm($('#nd-thon').value).replace(/^thôn\s+/i, '');
+  nd.value = ND_THON.includes(loai) ? loai + (thon ? ` tại thôn ${thon}` : '') : loai;
+  nd.classList.remove('missing');
+}
+// Ghi nhớ nội dung "Khác" và tên thôn để lần sau chọn lại (chỉ khi người dùng bấm Lưu/DOCX/PDF, không theo từng phím gõ)
+async function rememberNd() {
+  const f = readForm();
+  const add = async (key, val) => {
+    if (!val) return;
+    const list = (await db.get('settings', key)) || [];
+    if (!list.includes(val)) { list.push(val); await db.put('settings', list, key); }
+  };
+  if (f.ndLoai === '__khac') await add('ndKhac', f.nd);
+  if (ND_THON.includes(f.ndLoai)) await add('thonList', f.ndThon.replace(/^thôn\s+/i, ''));
+  await loadNdOptions();
+}
+
+/* ---------- Chữ ký ---------- */
+let sigs = {}; // { NKK: { img: dataURL PNG, ten }, ... }
+function renderSigns() {
+  $('#sign-list').innerHTML = SIGNERS.map(([k, label]) => {
+    const s = sigs[k] || {};
+    return `<div class="sign-row"><div class="who"><b>${label}</b><span class="muted">${s.img || s.ten ? esc(s.ten || '(không in họ tên)') : 'Chưa ký'}</span></div>
+      ${s.img ? `<img src="${s.img}" alt="Chữ ký ${label}">` : ''}
+      <button class="btn small" data-sign="${k}">✍ ${s.img ? 'Ký lại' : 'Ký'}</button>
+      ${s.img || s.ten ? `<button class="btn small ghost danger" data-unsign="${k}">Xoá</button>` : ''}</div>`;
+  }).join('');
+}
+let signKey = null, inked = false;
+function openSign(k) {
+  signKey = k;
+  const f = readForm();
+  $('#sign-title').textContent = 'Ký tên: ' + SIGNERS.find(s => s[0] === k)[1];
+  $('#sign-name').value = sigs[k]?.ten ?? (k === 'NKK' ? f.td.ten : k === 'CH' ? f.ch.ten : '') ?? '';
+  $('#sign-dlg').showModal();
+  const c = $('#sign-pad'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.width * 0.4 * dpr);
+  const g = c.getContext('2d');
+  g.lineWidth = 2.6 * dpr; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#000';
+  inked = false;
+  if (sigs[k]?.img) { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, c.width, c.height); inked = true; }; im.src = sigs[k].img; }
+}
+(() => { // vẽ bằng ngón tay / bút / chuột
+  const c = $('#sign-pad'); let last = null;
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); last = pt(e); });
+  c.addEventListener('pointermove', e => {
+    if (!last) return;
+    const g = c.getContext('2d'), p = pt(e);
+    g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke();
+    last = p; inked = true;
+  });
+  ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, () => { last = null; }));
+})();
+$('#sign-clear').onclick = () => { const c = $('#sign-pad'); c.getContext('2d').clearRect(0, 0, c.width, c.height); inked = false; };
+$('#sign-cancel').onclick = () => $('#sign-dlg').close();
+$('#sign-ok').onclick = () => {
+  const ten = norm($('#sign-name').value);
+  if (inked || ten) sigs[signKey] = { img: inked ? $('#sign-pad').toDataURL('image/png') : '', ten };
+  else delete sigs[signKey];
+  $('#sign-dlg').close();
+  renderSigns(); scheduleAutosave();
+};
 async function newForm() {
   current = null;
   const coQuan = (await db.get('settings', 'coQuan')) || '';
@@ -240,6 +331,11 @@ function templateData(f) {
     data[`CĐ${i + 1} TÊN`] = tv.ten; data[`CĐ${i + 1} NS`] = tv.ns; data[`CĐ${i + 1} GT`] = tv.gt;
     data[`CĐ${i + 1} CC`] = tv.cc; data[`CĐ${i + 1} QH`] = tv.qh;
   }
+  for (const [k] of SIGNERS) {
+    const s = f.ky?.[k] || {};
+    data[`KÝ ${k}`] = s.img || s.ten ? `@@KY_${k}@@` : ''; // đánh dấu, thay bằng ảnh chữ ký sau khi điền
+    data[`TÊN KÝ ${k}`] = s.ten;
+  }
   return data;
 }
 async function buildDocx(f) {
@@ -250,7 +346,40 @@ async function buildDocx(f) {
     nullGetter: () => '',
   });
   doc.render(templateData(f));
+  insertSignatures(doc.getZip(), f.ky || {});
   return doc.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+// Chèn ảnh chữ ký (PNG) vào chỗ đánh dấu @@KY_x@@. Chỉ có họ tên mà chưa ký: chừa khoảng trống để ký tay.
+function insertSignatures(zip, ky) {
+  let xml = zip.file('word/document.xml').asText();
+  let rels = zip.file('word/_rels/document.xml.rels').asText();
+  const EMU = 12700, W = 130 * EMU, H = 52 * EMU; // 130 × 52 pt, cùng tỉ lệ 5:2 với khung ký
+  SIGNERS.forEach(([k], i) => {
+    const run = new RegExp(`<w:r>(?:(?!<w:r>).)*?@@KY_${k}@@.*?</w:r>`, 's');
+    if (!run.test(xml)) return;
+    const img = ky[k]?.img;
+    if (!img) { // chừa khoảng trống cao đúng bằng ảnh chữ ký (52pt = 1040 twip) để ký tay
+      xml = xml.replace(new RegExp(`<w:p>(?:(?!<w:p>).)*?@@KY_${k}@@.*?</w:p>`, 's'),
+        '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="1040" w:lineRule="exact"/></w:pPr></w:p>');
+      return;
+    }
+    const bin = atob(img.split(',')[1]);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    zip.file(`word/media/sig_${k}.png`, bytes);
+    rels = rels.replace('</Relationships>', `<Relationship Id="rIdSig${k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sig_${k}.png"/></Relationships>`);
+    xml = xml.replace(run, `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${W}" cy="${H}"/><wp:docPr id="${900 + i}" name="Chu ky ${k}"/>`
+      + `<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">`
+      + `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="sig_${k}.png"/><pic:cNvPicPr/></pic:nvPicPr>`
+      + `<pic:blipFill><a:blip r:embed="rIdSig${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`
+      + `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>`
+      + `</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`);
+  });
+  const ctPath = '[Content_Types].xml';
+  let ct = zip.file(ctPath).asText();
+  if (!/Extension="png"/i.test(ct)) ct = ct.replace('<Default ', '<Default Extension="png" ContentType="image/png"/><Default ');
+  zip.file(ctPath, ct);
+  zip.file('word/document.xml', xml);
+  zip.file('word/_rels/document.xml.rels', rels);
 }
 const fileName = f => 'CT01_' + (f.td.ten || 'phieu').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_');
 
@@ -293,8 +422,10 @@ function fixEmptyParagraphs(pairs) {
   for (const [hp, xp] of pairs) {
     if (hp.textContent !== '' || hp.querySelector('svg, img, div')) continue;
     if (!xp) { hp.style.minHeight = '0'; continue; }
-    const rPr = [...xp.children].find(n => n.tagName === 'w:pPr')?.getElementsByTagName('w:rPr')[0];
-    const sz = +rPr?.getElementsByTagName('w:sz')[0]?.getAttribute('w:val') || 24; // mặc định 12pt
+    const pPr = [...xp.children].find(n => n.tagName === 'w:pPr');
+    const sp = pPr?.getElementsByTagName('w:spacing')[0];
+    if (sp?.getAttribute('w:lineRule') === 'exact') { hp.style.minHeight = (+sp.getAttribute('w:line') / 20) + 'pt'; continue; } // chiều cao dòng cố định (vd. chỗ chừa ký tay)
+    const sz = +pPr?.getElementsByTagName('w:rPr')[0]?.getElementsByTagName('w:sz')[0]?.getAttribute('w:val') || 24; // mặc định 12pt
     hp.style.minHeight = (sz / 2 * 1.15).toFixed(2) + 'pt';
   }
 }
@@ -715,14 +846,18 @@ document.addEventListener('click', async e => {
   else if (d.open) openForm(await db.get('phieu', d.open));
   else if (d.dup) {
     const p = await db.get('phieu', d.dup);
-    openForm({ ...p, id: undefined }); current = null;
+    openForm({ ...p, id: undefined, f: { ...p.f, ky: {} } }); current = null; // phiếu nhân bản không mang theo chữ ký cũ
     $('#form-status').textContent = 'Phiếu mới (nhân bản từ ' + (p.f.td.ten || 'phiếu cũ') + ')';
     $('[data-k="ngayNop"]').value = todayISO();
   }
   else if (d.delp) { if (confirm('Xoá phiếu này? Không thể khôi phục.')) { await db.del('phieu', d.delp); if (current?.id === d.delp) newForm(); renderList(); } }
   else if (d.delc) { if (confirm('Xoá công dân này khỏi danh bạ?')) { await db.del('congdan', d.delc); renderPeople(); } }
   else if (d.pick) fillPerson(await db.get('congdan', d.pick));
+  else if (d.sign) openSign(d.sign);
+  else if (d.unsign) { delete sigs[d.unsign]; renderSigns(); scheduleAutosave(); }
 });
+$('#nd-loai').addEventListener('change', composeNd);
+$('#nd-thon').addEventListener('input', composeNd);
 
 $('#btn-new').onclick = () => newForm();
 $('#btn-add-tv').onclick = () => { const f = readForm(); if (f.tv.length < MAX_TV) { f.tv.push({}); renderTV(f.tv); $(`[data-k="tv.${f.tv.length - 1}.ten"]`).focus(); } };
@@ -737,14 +872,16 @@ $('#auto-finish').onclick = () => {
   const filled = $$('#tab-form [data-k^="td."], #tab-form [data-k^="ch."], #tab-form [data-k^="tv."]').filter(el => el.value && !el.matches('[data-k$=".qh"]'));
   if (n) { flash(filled); toast(`✓ Đã nhận ${n} người`, true); }
 };
-$('#btn-save').onclick = () => { if (confirmComplete('lưu')) saveForm(); };
+$('#btn-save').onclick = () => { if (confirmComplete('lưu')) { rememberNd(); saveForm(); } };
 $('#btn-docx').onclick = async () => {
   if (!confirmComplete('xuất DOCX')) return;
+  rememberNd();
   try { const f = readForm(); download(await buildDocx(f), fileName(f) + '.docx'); }
   catch (e) { console.error(e); toast('Lỗi tạo DOCX: ' + e.message); }
 };
 $('#btn-preview').onclick = async () => {
   if (!confirmComplete('xem / in PDF')) return;
+  rememberNd();
   try {
     const blob = await buildDocx(readForm());
     $('#preview-dlg').showModal();
@@ -817,7 +954,8 @@ $('#people-search').addEventListener('input', renderPeople);
 $('#btn-save-settings').onclick = async () => { await db.put('settings', norm($('#set-coquan').value), 'coQuan'); toast('Đã lưu cài đặt'); };
 $('#btn-export').onclick = async () => {
   const data = { app: 'ct01', version: 1, exportedAt: new Date().toISOString(),
-    phieu: await db.all('phieu'), congdan: await db.all('congdan'), coQuan: await db.get('settings', 'coQuan') };
+    phieu: await db.all('phieu'), congdan: await db.all('congdan'), coQuan: await db.get('settings', 'coQuan'),
+    ndKhac: await db.get('settings', 'ndKhac'), thonList: await db.get('settings', 'thonList') };
   download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `saoluu_CT01_${todayISO()}.json`);
 };
 $('#file-import').onchange = async e => {
@@ -829,11 +967,14 @@ $('#file-import').onchange = async e => {
     for (const p of data.phieu) await db.put('phieu', p);
     for (const c of data.congdan) await db.put('congdan', c);
     if (data.coQuan) await db.put('settings', data.coQuan, 'coQuan');
+    if (data.ndKhac) await db.put('settings', data.ndKhac, 'ndKhac');
+    if (data.thonList) await db.put('settings', data.thonList, 'thonList');
+    loadNdOptions();
     toast('Đã nhập dữ liệu'); loadSettings();
   } catch (err) { toast('Lỗi nhập: ' + err.message); }
 };
 
 /* ---------- Khởi động ---------- */
-newForm();
+loadNdOptions().then(newForm);
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

@@ -60,7 +60,12 @@
     </div>
 
     <div class="card">
-      <label>10. Nội dung đề nghị<textarea data-k="nd" rows="3"></textarea></label>
+      <h2>10. Nội dung đề nghị</h2>
+      <div class="row">
+        <label>Loại thủ tục<select data-k="ndLoai" id="nd-loai"></select></label>
+        <label id="nd-thon-wrap" hidden>Thôn<input data-k="ndThon" id="nd-thon" list="dl-thon" placeholder="Tên thôn" autocomplete="off"></label>
+      </div>
+      <label>Nội dung (tự điền theo loại thủ tục, sửa được)<textarea data-k="nd" rows="3"></textarea></label>
     </div>
 
     <div class="card">
@@ -71,6 +76,12 @@
 
     <div class="card">
       <label>Ngày nộp (để trống thì in dòng chấm để viết tay)<input data-k="ngayNop" type="date"></label>
+    </div>
+
+    <div class="card">
+      <h2>Chữ ký</h2>
+      <p class="muted">Ký trên màn hình cảm ứng (hoặc bằng chuột). Ô nào không ký thì để trống, in ra ký tay.</p>
+      <div id="sign-list"></div>
     </div>
 
     <div class="actions">
@@ -146,6 +157,19 @@
   <label>Máy quét USB hoặc dán chuỗi QR (Enter để nhận)<input id="scan-text" autocomplete="off"></label>
   <label>Hoặc tìm trong danh bạ<input id="scan-search" placeholder="Tên hoặc số định danh" autocomplete="off"></label>
   <div id="scan-results"></div>
+</dialog>
+
+<datalist id="dl-thon"></datalist>
+
+<!-- Khung ký -->
+<dialog id="sign-dlg">
+  <div class="dlg-head"><h2 id="sign-title">Ký tên</h2><button class="btn ghost" id="sign-cancel">✕</button></div>
+  <canvas id="sign-pad"></canvas>
+  <label>Họ tên in dưới chữ ký (xoá đi nếu viết tay họ tên vào khung ký)<input id="sign-name" autocomplete="off"></label>
+  <div class="sign-btns">
+    <button class="btn" id="sign-clear">Ký lại</button>
+    <button class="btn primary" id="sign-ok">✓ Xong</button>
+  </div>
 </dialog>
 
 <!-- Xem trước / in -->

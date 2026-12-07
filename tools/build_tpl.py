@@ -63,6 +63,24 @@ x = re.sub(r'<w:tbl>.*?</w:tbl>', fix_members, x, flags=re.S)
 i = x.index('(7) Ch'); j = x.index('</w:p>', i) + len('</w:p>'); k = x.index('<w:sectPr', j)
 tail = re.sub(r'<w:p [^>]*>(?:(?!<w:t[ >]).)*?</w:p>', '', x[j:k], flags=re.S)
 x = x[:j] + tail + x[k:]
+# 6. ô ký: thay các đoạn trống cuối mỗi ô bằng chỗ giữ ảnh chữ ký ({{KÝ ..}}) và họ tên ({{TÊN KÝ ..}}); app chèn ảnh khi xuất
+SIGN_KEYS = ['CH', 'CSH', 'GH', 'NKK']  # theo thứ tự ô: chủ hộ, chủ sở hữu, cha mẹ/giám hộ, người kê khai
+def sign_para(text, bold):
+    rpr = ('<w:b/>' if bold else '') + '<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="vi-VN"/>'
+    return ('<w:p><w:pPr><w:suppressAutoHyphens w:val="0"/><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/>'
+            f'<w:rPr>{rpr}</w:rPr></w:pPr><w:r><w:rPr>{rpr}</w:rPr><w:t>{text}</w:t></w:r></w:p>')
+def fix_sign(m):
+    tb = m.group(0)
+    if '{{NGÀY NỘP}}' not in tb: return tb
+    cells = iter(SIGN_KEYS)
+    def cell(c):
+        key = next(cells); body = c.group(0)
+        paras = list(re.finditer(r'<w:p[ >](?:(?!<w:p[ >]).)*?</w:p>|<w:p [^>]*/>', body, re.S))
+        while paras and '<w:t' not in paras[-1].group(0): paras.pop()  # bỏ đoạn trống cuối ô
+        end = paras[-1].end()
+        return body[:end] + sign_para('{{KÝ %s}}' % key, False) + sign_para('{{TÊN KÝ %s}}' % key, True) + '</w:tc>'
+    return re.sub(r'<w:tc>.*?</w:tc>', cell, tb, flags=re.S)
+x = re.sub(r'<w:tbl>.*?</w:tbl>', fix_sign, x, flags=re.S)
 zout = zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED)
 for it in zin.infolist():
     zout.writestr(it, x.encode('utf8') if it.filename == 'word/document.xml' else zin.read(it.filename))

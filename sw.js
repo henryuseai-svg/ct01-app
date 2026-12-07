@@ -1,7 +1,7 @@
 // Cho app chạy không cần mạng sau lần mở đầu tiên.
 // File của app: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu.
 // Thư viện CDN (đã ghim phiên bản) và phông chữ: dùng bản đã lưu.
-const CACHE = 'ct01-v10';
+const CACHE = 'ct01-v11';
 const APP = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'templates/CT01.docx'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js',
@@ -13,7 +13,8 @@ const LIBS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll([...APP, ...LIBS])).then(() => self.skipWaiting()));
+  // cache: 'reload' -> tải thẳng từ máy chủ, không lấy bản cũ trong bộ nhớ đệm HTTP của trình duyệt
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll([...APP, ...LIBS].map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
