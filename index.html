@@ -128,7 +128,12 @@
     <button class="btn" id="scan-cam">📷 Bật camera</button>
     <label class="btn" title="Chọn ảnh chụp mã QR, hoặc nhấn Ctrl+V để dán ảnh">🖼 Quét từ ảnh<input type="file" id="scan-img" accept="image/*" hidden></label>
     <select id="cam-select" hidden></select>
-    <label id="cam-zoom-wrap" hidden>Phóng to<input type="range" id="cam-zoom"></label>
+    <div id="cam-zoom-wrap" class="zoom" hidden>
+      <button class="btn small" id="zoom-out" title="Thu nhỏ">−</button>
+      <input type="range" id="cam-zoom" aria-label="Phóng to">
+      <button class="btn small" id="zoom-in" title="Phóng to">+</button>
+      <span id="zoom-val">1.0×</span>
+    </div>
   </div>
   <p class="muted" id="cam-tip" hidden>Đặt mã QR trên thẻ vào khung, cách camera khoảng 10–15 cm, đủ sáng, không loá.</p>
   <p class="muted">Có thể chọn ảnh, kéo-thả ảnh vào đây hoặc dán ảnh (Ctrl+V) chứa mã QR; ảnh chụp nhiều thẻ cùng lúc cũng được khi "Quét cả hộ".</p>

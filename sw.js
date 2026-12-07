@@ -1,7 +1,7 @@
 // Cho app chạy không cần mạng sau lần mở đầu tiên.
 // File của app: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu.
 // Thư viện CDN (đã ghim phiên bản) và phông chữ: dùng bản đã lưu.
-const CACHE = 'ct01-v9';
+const CACHE = 'ct01-v10';
 const APP = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'templates/CT01.docx'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js',
@@ -23,7 +23,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const sameOrigin = new URL(req.url).origin === location.origin;
   if (sameOrigin) {
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: luôn hỏi lại máy chủ, tránh trình duyệt lấy index.html cũ đi với app.js mới (lệch phiên bản)
+    e.respondWith(fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
     }).catch(() => caches.match(req, { ignoreSearch: true })));
   } else {

@@ -547,8 +547,9 @@ async function startCam(deviceId) {
   clearTimeout(idleTimer);
   $('#scan-cam').hidden = true;
   const v = $('#cam-video');
-  if (stream?.active && !deviceId) {
-    await v.play().catch(() => { }); // camera còn mở từ lần trước -> dùng tiếp
+  const old = stream?.getVideoTracks()[0];
+  if (old && old.readyState === 'live' && !old.muted && !deviceId) {
+    await v.play().catch(() => { }); // camera còn mở từ lần trước và còn hình -> dùng tiếp
   } else {
     stopCam(); $('#scan-cam').hidden = true;
     const want = deviceId || lsGet(CAM_KEY);
@@ -562,18 +563,23 @@ async function startCam(deviceId) {
       toast('Không mở được camera: ' + (e.message || e)); return;
     }
     if (!$('#scan-dlg').open) { pauseCam(); return; } // hộp quét đã đóng trong lúc chờ camera
-    v.srcObject = stream; await v.play();
+    v.srcObject = stream;
+    // Camera không gửi hình thì play() chờ mãi: chỉ đợi tối đa 3 giây, vòng quét sẽ phát hiện mất hình và mở lại
+    await Promise.race([v.play().catch(() => { }), new Promise(r => setTimeout(r, 3000))]);
     const t = stream.getVideoTracks()[0], c = t.getCapabilities?.() || {};
+    // Camera bị ngắt (vd. điện thoại rớt wifi khi dùng Phone Link): bỏ luồng hỏng; đang quét thì mở lại
+    t.addEventListener('ended', () => { if (stream?.getVideoTracks()[0] === t) reopenCam(); });
     try { if (c.focusMode?.includes('continuous')) await t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch { }
   }
   const track = stream.getVideoTracks()[0];
   const caps = track.getCapabilities?.() || {};
-  if (caps.zoom) {
-    const z = $('#cam-zoom');
-    z.min = caps.zoom.min; z.max = caps.zoom.max; z.step = caps.zoom.step || 0.1;
-    z.value = track.getSettings().zoom || caps.zoom.min;
-    $('#cam-zoom-wrap').hidden = false;
-  }
+  // Zoom: camera hỗ trợ zoom thật thì dùng (nét hơn); không thì zoom số (phóng hình + thu vùng quét vào giữa)
+  const z = $('#cam-zoom');
+  hwZoom = !!caps.zoom;
+  if (hwZoom) { z.min = caps.zoom.min; z.max = caps.zoom.max; z.step = caps.zoom.step || 0.1; z.value = track.getSettings().zoom || caps.zoom.min; }
+  else { z.min = 1; z.max = 4; z.step = 0.1; z.value = digitalZoom; }
+  setZoom(z.value);
+  $('#cam-zoom-wrap').hidden = false;
   const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
   const sel = $('#cam-select');
   sel.innerHTML = cams.map((c, i) => `<option value="${esc(c.deviceId)}">${esc(c.label || 'Camera ' + (i + 1))}</option>`).join('');
@@ -610,6 +616,31 @@ async function scanImage(blob) {
   for (const r of raws) await acceptQR(r);
 }
 
+let hwZoom = false, digitalZoom = 1;
+function setZoom(val) {
+  const z = $('#cam-zoom');
+  val = Math.min(+z.max, Math.max(+z.min, +val));
+  z.value = val;
+  if (hwZoom) stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: val }] }).catch(() => { });
+  else digitalZoom = val;
+  $('#cam-video').style.transform = hwZoom ? '' : `scale(${digitalZoom})`;
+  $('#zoom-val').textContent = (+val).toFixed(1) + '×';
+}
+const zoomStep = dir => { const z = $('#cam-zoom'); setZoom(+z.value + dir * (z.max - z.min) / 10); };
+
+// Bỏ luồng camera hỏng và mở lại (nếu hộp quét đang mở). Không mở lại được thì hiện nút "Bật camera" để bấm thử lại.
+let reopening = false, reopenTries = 0;
+async function reopenCam() {
+  if (reopening) return;
+  reopening = true;
+  stopCam();
+  if ($('#scan-dlg').open) {
+    if (++reopenTries > 2) toast('Không nhận được hình từ camera. Kiểm tra kết nối điện thoại rồi bấm "Bật camera"');
+    else { toast('Mất hình từ camera, đang mở lại…'); await startCam(); }
+  }
+  reopening = false;
+}
+
 const scanCanvas = document.createElement('canvas');
 const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
 async function scanLoop() {
@@ -617,16 +648,25 @@ async function scanLoop() {
   let det;
   try { det = await getDetector(); } catch (e) { toast('Không tải được bộ đọc QR: ' + e.message); return; }
   let crop = false, lastWrong = 0, lastHint = 0, goneFrames = 0;
+  let lastMove = Date.now(), framePending = false, frames = 0;
   const id = ++loopId; // chỉ một vòng quét chạy tại một thời điểm
   while (scanning && id === loopId) {
+    // Không có khung hình mới > 3 giây (luồng camera bị treo mà trình duyệt không báo ngắt) -> mở lại camera.
+    // Đếm khung hình thật bằng requestVideoFrameCallback (currentTime vẫn chạy dù hình đã đứng).
+    if (v.requestVideoFrameCallback && !framePending) {
+      framePending = true;
+      v.requestVideoFrameCallback(() => { framePending = false; lastMove = Date.now(); if (++frames > 5) reopenTries = 0; });
+    }
+    if (v.requestVideoFrameCallback && Date.now() - lastMove > 3000) { reopenCam(); return; }
     // Thẻ vừa quét xong (hoặc khung hình cũ còn sót lại) bị bỏ qua cho tới khi thẻ rời khỏi khung ~8 lượt liên tiếp
     if (blockedQR && goneFrames >= 8) blockedQR = null;
     if (v.readyState >= 2 && v.videoWidth) {
-      // Lần lượt: vùng giữa (60% cạnh ngắn, đúng khung hướng dẫn) và cả khung hình
-      const W = v.videoWidth, H = v.videoHeight;
-      let sx = 0, sy = 0, sw = W, sh = H;
+      // Lần lượt: vùng giữa (60% cạnh ngắn, đúng khung hướng dẫn) và cả phần đang nhìn thấy; zoom số thu cả hai vào giữa
+      const W = v.videoWidth, H = v.videoHeight, dz = hwZoom ? 1 : digitalZoom;
+      let sw = Math.round(W / dz), sh = Math.round(H / dz);
       crop = !crop;
-      if (crop) { const s = Math.round(Math.min(W, H) * 0.6); sx = (W - s) >> 1; sy = (H - s) >> 1; sw = sh = s; }
+      if (crop) sw = sh = Math.round(Math.min(W, H) * 0.6 / dz);
+      const sx = (W - sw) >> 1, sy = (H - sh) >> 1;
       scanCanvas.width = sw; scanCanvas.height = sh;
       scanCtx.drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
       try {
@@ -739,7 +779,7 @@ $('#tab-form').addEventListener('focusout', e => { if (e.target.matches('input.c
 
 $('#scan-close').onclick = () => closeScan();
 $('#scan-dlg').addEventListener('close', pauseCam);
-$('#scan-cam').onclick = () => startCam();
+$('#scan-cam').onclick = () => { reopenTries = 0; startCam(); };
 $('#scan-img').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scanImage(f); };
 // Dán ảnh (ảnh chụp màn hình, ảnh copy từ trình duyệt, hoặc file ảnh copy từ thư mục) hay kéo-thả ảnh vào hộp quét
 const imageFile = dt => [...(dt?.files || [])].find(f => f.type.startsWith('image/'))
@@ -761,7 +801,9 @@ dlg.addEventListener('drop', e => {
   if (f) scanImage(f); else toast('Chỉ nhận file ảnh. Ảnh kéo từ trang web khác: hãy chuột phải → Sao chép hình ảnh rồi Ctrl+V');
 });
 $('#cam-select').onchange = e => { lsSet(CAM_KEY, e.target.value); startCam(e.target.value); };
-$('#cam-zoom').oninput = e => stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: +e.target.value }] }).catch(() => { });
+$('#cam-zoom').oninput = e => setZoom(e.target.value);
+$('#zoom-in').onclick = () => zoomStep(1);
+$('#zoom-out').onclick = () => zoomStep(-1);
 $('#scan-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); acceptQR(e.target.value); } });
 $('#scan-search').addEventListener('input', async e => {
   const list = e.target.value.trim() ? await searchPeople(e.target.value, 20) : [];
