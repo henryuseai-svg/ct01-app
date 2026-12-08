@@ -23,7 +23,7 @@ Dùng: bấm **📋 DVC** trong phiếu (app chép sẵn đoạn code kèm dữ 
 → nhấn **F12 → Console**, dán, Enter (lần đầu Chrome yêu cầu gõ `allow pasting` rồi Enter).
 
 - Nhận 2 khung trang: Thường trú / Tách hộ / Xác nhận cư trú (chung mã ô) và Tạm trú.
-- Điền: họ tên, ngày sinh, giới tính, số ĐDCN, SĐT, email, chủ hộ, quan hệ, nội dung đề nghị, thôn (khi đăng ký thường trú/tạm trú), bảng thành viên.
+- Điền: họ tên, ngày sinh, giới tính, số ĐDCN, SĐT, email, chủ hộ, quan hệ, thôn (khi đăng ký thường trú/tạm trú), bảng thành viên.
 - Không điền: tỉnh/xã, ngày tạm trú, lệ phí, giấy tờ. **Không bấm Nộp.**
 - Cổng đổi mã ô thì sửa `dvc-fill.js` rồi đẩy lên; không cần cài gì thêm.
 

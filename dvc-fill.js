@@ -60,7 +60,6 @@
     setText('txtHH_HEAD_FULLNAME', ch.ten, 'Họ tên chủ hộ');
     setSelect('cboRELATIONSHIP_WITH_HHHEAD_ID', td.qh, 'Quan hệ với chủ hộ');
     setText('txtID_CARD_NUMBER_HHEAD', ch.cc, 'Số ĐDCN chủ hộ');
-    setText('txtCHANGED_CONTENT_NOTE', d.nd, 'Nội dung đề nghị');
   } else {
     setText('txtFULLNAME', td.ten, 'Họ tên');
     setSelect('cboDATE_FORMAT', 'Ngày tháng năm', 'Định dạng ngày sinh'); await sleep(200);
@@ -73,7 +72,6 @@
     setText('txtHH_PERSON_FULLNAME', ch.ten, 'Họ tên chủ hộ');
     setSelect('cboHH_PERSON_RELATIONSHIP_CODE', td.qh, 'Quan hệ với chủ hộ');
     setText('txtHH_PERSON_IDENTIFIER_NUMBER', ch.cc, 'Số ĐDCN chủ hộ');
-    setText('txtCHANGED_NOTE', d.nd, 'Nội dung đề nghị');
   }
 
   // Thành viên cùng thay đổi

@@ -1,2 +1,6 @@
 # Lối tắt Windows chỉ dùng trên máy này
 *.lnk
+
+# Bản sao lưu từ app: chứa dữ liệu công dân, KHÔNG đưa lên git
+*saoluu_CT01*.json
+saoluu_*.json
