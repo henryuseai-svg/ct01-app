@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <title>Điền mẫu CT01</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,6 +14,24 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- Icon: lucide v1.89.0 (ISC), nhúng sẵn để chạy offline -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/> <circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-clipboard-copy" viewBox="0 0 24 24"><path d="m15 11-3 3 3 3"/> <path d="M16 4h2a2 2 0 0 1 2 2v4"/> <path d="M20 14h-8"/> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/> <rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/> <circle cx="9" cy="9" r="2"/> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-pen-line" viewBox="0 0 24 24"><path d="M13 21h8"/> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/> <rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+<symbol id="i-scan-qr-code" viewBox="0 0 24 24"><path d="M17 12v4a1 1 0 0 1-1 1h-4"/> <path d="M17 3h2a2 2 0 0 1 2 2v2"/> <path d="M17 8V7"/> <path d="M21 17v2a2 2 0 0 1-2 2h-2"/> <path d="M3 7V5a2 2 0 0 1 2-2h2"/> <path d="M7 17h.01"/> <path d="M7 21H5a2 2 0 0 1-2-2v-2"/> <rect x="7" y="7" width="5" height="5" rx="1"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/> <path d="m17 8-5-5-5 5"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+</svg>
 <header class="topbar">
   <h1>Tờ khai CT01</h1>
   <nav class="tabs">
@@ -28,8 +48,8 @@
     <div class="form-head">
       <span id="form-status">Phiếu mới</span>
       <span class="head-btns">
-        <button class="btn primary" data-scan="auto">📷 Quét cả hộ</button>
-        <button class="btn ghost" id="btn-new">+ Phiếu mới</button>
+        <button class="btn primary" data-scan="auto"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét cả hộ</button>
+        <button class="btn ghost" id="btn-new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Phiếu mới</button>
       </span>
     </div>
 
@@ -38,29 +58,29 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Người kê khai</h2><button class="btn scan" data-scan="td">📷 Quét / Tìm</button></div>
-      <label>1. Họ, chữ đệm và tên<input data-k="td.ten"></label>
+      <div class="card-head"><h2>Người kê khai</h2><button class="btn scan" data-scan="td"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
+      <label><span class="no">1</span>Họ, chữ đệm và tên<input data-k="td.ten"></label>
       <div class="row">
-        <label>2. Ngày sinh<input data-k="td.ns" class="date" placeholder="dd/mm/yyyy" inputmode="numeric"></label>
-        <label>3. Giới tính<select data-k="td.gt"><option></option><option>Nam</option><option>Nữ</option></select></label>
+        <label><span class="no">2</span>Ngày sinh<input data-k="td.ns" class="date" placeholder="dd/mm/yyyy" inputmode="numeric"></label>
+        <label><span class="no">3</span>Giới tính<select data-k="td.gt"><option></option><option>Nam</option><option>Nữ</option></select></label>
       </div>
-      <label>4. Số định danh cá nhân<input data-k="td.cc" class="cc" maxlength="12" inputmode="numeric"></label>
+      <label><span class="no">4</span>Số định danh cá nhân<input data-k="td.cc" class="cc" maxlength="12" inputmode="numeric"></label>
       <div class="row">
-        <label>5. Số điện thoại<input data-k="td.sdt" inputmode="tel"></label>
-        <label>6. Email<input data-k="td.email" type="email"></label>
+        <label><span class="no">5</span>Số điện thoại<input data-k="td.sdt" inputmode="tel"></label>
+        <label><span class="no">6</span>Email<input data-k="td.email" type="email"></label>
       </div>
-      <label>8. Mối quan hệ với chủ hộ<input data-k="td.qh" list="dl-qh"></label>
+      <label><span class="no">8</span>Mối quan hệ với chủ hộ<input data-k="td.qh" list="dl-qh"></label>
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Chủ hộ</h2><button class="btn scan" data-scan="ch">📷 Quét / Tìm</button></div>
+      <div class="card-head"><h2>Chủ hộ</h2><button class="btn scan" data-scan="ch"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
       <button class="btn ghost small" id="btn-self-ch">Người kê khai là chủ hộ</button>
-      <label>7. Họ, chữ đệm và tên chủ hộ<input data-k="ch.ten"></label>
-      <label>9. Số định danh cá nhân của chủ hộ<input data-k="ch.cc" class="cc" maxlength="12" inputmode="numeric"></label>
+      <label><span class="no">7</span>Họ, chữ đệm và tên chủ hộ<input data-k="ch.ten"></label>
+      <label><span class="no">9</span>Số định danh cá nhân của chủ hộ<input data-k="ch.cc" class="cc" maxlength="12" inputmode="numeric"></label>
     </div>
 
     <div class="card">
-      <h2>10. Nội dung đề nghị</h2>
+      <h2><span class="no">10</span>Nội dung đề nghị</h2>
       <div class="row">
         <label>Loại thủ tục<select data-k="ndLoai" id="nd-loai"></select></label>
         <label id="nd-thon-wrap" hidden>Thôn<input data-k="ndThon" id="nd-thon" list="dl-thon" placeholder="Tên thôn" autocomplete="off"></label>
@@ -69,9 +89,9 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>11. Thành viên cùng thay đổi</h2><span id="tv-count" class="muted"></span></div>
+      <div class="card-head"><h2><span class="no">11</span>Thành viên cùng thay đổi</h2><span id="tv-count" class="muted"></span></div>
       <div id="tv-list"></div>
-      <button class="btn ghost" id="btn-add-tv">+ Thêm thành viên</button>
+      <button class="btn ghost" id="btn-add-tv"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Thêm thành viên</button>
     </div>
 
     <div class="card">
@@ -85,10 +105,10 @@
     </div>
 
     <div class="actions">
-      <button class="btn primary" id="btn-save">💾 Lưu</button>
-      <button class="btn" id="btn-docx">⬇ DOCX</button>
-      <button class="btn" id="btn-preview" title="Xem trước / In PDF">👁 PDF</button>
-      <button class="btn" id="btn-dvc" title="Chép dữ liệu để điền lên Cổng dịch vụ công">📋 DVC</button>
+      <button class="btn primary" id="btn-save"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>Lưu</button>
+      <button class="btn" id="btn-docx"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>DOCX</button>
+      <button class="btn" id="btn-preview" title="Xem trước / In PDF"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg>PDF</button>
+      <button class="btn" id="btn-dvc" title="Chép dữ liệu để điền lên Cổng dịch vụ công"><svg class="i" aria-hidden="true"><use href="#i-clipboard-copy"/></svg>DVC</button>
     </div>
   </section>
 
@@ -114,7 +134,7 @@
     <div class="card">
       <h2>Điền lên Cổng dịch vụ công</h2>
       <ol class="muted">
-        <li>Trong phiếu, bấm <b>📋 DVC</b>: app chép sẵn đoạn code kèm dữ liệu của phiếu.</li>
+        <li>Trong phiếu, bấm <b>DVC</b>: app chép sẵn đoạn code kèm dữ liệu của phiếu.</li>
         <li>Mở trang khai báo trên Cổng DVC (Thường trú, Tạm trú, Tách hộ, Xác nhận cư trú…), chọn thủ tục và trường hợp.</li>
         <li>Nhấn <b>F12</b> → thẻ <b>Console</b> → dán (Ctrl+V) → <b>Enter</b>. Lần đầu Chrome yêu cầu gõ <code>allow pasting</code> rồi Enter trước khi dán.</li>
         <li>Các ô đã điền có viền xanh. Tự chọn Tỉnh/Xã, kiểm tra lại toàn bộ rồi mới bấm Nộp. Code không tự nộp.</li>
@@ -123,8 +143,8 @@
     <div class="card">
       <h2>Sao lưu dữ liệu</h2>
       <p class="muted">Dữ liệu chỉ nằm trong trình duyệt của thiết bị này. Hãy sao lưu thường xuyên; xoá dữ liệu trình duyệt sẽ mất phiếu.</p>
-      <button class="btn" id="btn-export">⬇ Xuất file sao lưu</button>
-      <label class="btn">⬆ Nhập file sao lưu<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+      <button class="btn" id="btn-export"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Xuất file sao lưu</button>
+      <label class="btn"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Nhập file sao lưu<input type="file" id="file-import" accept=".json,application/json" hidden></label>
       <p id="storage-info" class="muted"></p>
     </div>
   </section>
@@ -149,20 +169,20 @@
 
 <!-- Hộp quét QR / tìm danh bạ -->
 <dialog id="scan-dlg">
-  <div class="dlg-head"><h2 id="scan-title">Quét QR căn cước</h2><button class="btn ghost" id="scan-close">✕</button></div>
+  <div class="dlg-head"><h2 id="scan-title">Quét QR căn cước</h2><button class="btn ghost icon-only" id="scan-close" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="cam-wrap" hidden>
     <video id="cam-video" playsinline muted></video>
-    <div class="cam-guide"></div>
+    <div class="cam-guide"><i></i><i></i><i></i><i></i></div>
     <span id="cam-info"></span>
   </div>
   <div class="cam-ctl">
-    <button class="btn" id="scan-cam">📷 Bật camera</button>
-    <label class="btn" title="Chọn ảnh chụp mã QR, hoặc nhấn Ctrl+V để dán ảnh">🖼 Quét từ ảnh<input type="file" id="scan-img" accept="image/*" hidden></label>
+    <button class="btn" id="scan-cam"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Bật camera</button>
+    <label class="btn" title="Chọn ảnh chụp mã QR, hoặc nhấn Ctrl+V để dán ảnh"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Quét từ ảnh<input type="file" id="scan-img" accept="image/*" hidden></label>
     <select id="cam-select" hidden></select>
     <div id="cam-zoom-wrap" class="zoom" hidden>
-      <button class="btn small" id="zoom-out" title="Thu nhỏ">−</button>
+      <button class="btn small icon-only" id="zoom-out" title="Thu nhỏ" aria-label="Thu nhỏ"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
       <input type="range" id="cam-zoom" aria-label="Phóng to">
-      <button class="btn small" id="zoom-in" title="Phóng to">+</button>
+      <button class="btn small icon-only" id="zoom-in" title="Phóng to" aria-label="Phóng to"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
       <span id="zoom-val">1.0×</span>
     </div>
   </div>
@@ -172,7 +192,7 @@
     <p class="muted">Đưa lần lượt từng thẻ: người kê khai → chủ hộ → các thành viên. Mỗi thẻ tự điền vào ô trống tiếp theo.</p>
     <label class="chk"><input type="checkbox" id="auto-self-ch"> Người kê khai cũng là chủ hộ</label>
     <ol id="auto-done"></ol>
-    <button class="btn primary" id="auto-finish">✓ Xong</button>
+    <button class="btn primary" id="auto-finish"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Xong</button>
   </div>
   <label>Máy quét USB hoặc dán chuỗi QR (Enter để nhận)<input id="scan-text" autocomplete="off"></label>
   <label>Hoặc tìm trong danh bạ<input id="scan-search" placeholder="Tên hoặc số định danh" autocomplete="off"></label>
@@ -183,19 +203,19 @@
 
 <!-- Khung ký -->
 <dialog id="sign-dlg">
-  <div class="dlg-head"><h2 id="sign-title">Ký tên</h2><button class="btn ghost" id="sign-cancel">✕</button></div>
-  <canvas id="sign-pad"></canvas>
+  <div class="dlg-head"><h2 id="sign-title">Ký tên</h2><button class="btn ghost icon-only" id="sign-cancel" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="paper"><canvas id="sign-pad"></canvas><span class="paper-hint">Ký, ghi rõ họ, chữ đệm và tên</span></div>
   <label>Họ tên in dưới chữ ký (xoá đi nếu viết tay họ tên vào khung ký)<input id="sign-name" autocomplete="off"></label>
   <div class="sign-btns">
     <button class="btn" id="sign-clear">Ký lại</button>
-    <button class="btn primary" id="sign-ok">✓ Xong</button>
+    <button class="btn primary" id="sign-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Xong</button>
   </div>
 </dialog>
 
 <!-- Xem trước / in -->
 <dialog id="preview-dlg">
   <div class="dlg-head"><h2>Xem trước</h2>
-    <div><button class="btn primary" id="btn-print">🖨 In / Lưu PDF</button> <button class="btn ghost" id="preview-close">✕</button></div>
+    <div><button class="btn primary" id="btn-print"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg>In / Lưu PDF</button> <button class="btn ghost icon-only" id="preview-close" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   </div>
   <div id="preview-scroll"><div id="preview-area"></div></div>
 </dialog>

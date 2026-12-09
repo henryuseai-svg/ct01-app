@@ -44,6 +44,7 @@ function toast(msg, ok = false) {
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2500);
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ic = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`; // icon lucide, định nghĩa trong index.html
 const norm = s => String(s ?? '').normalize('NFC').trim();
 const fold = s => norm(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -73,7 +74,7 @@ let current = null; // phiếu đang mở (null = mới)
 function tvHTML(i) {
   return `<div class="tv" data-tv="${i}">
     <div class="card-head"><h2>Thành viên ${i + 1}</h2>
-      <span><button class="btn scan" data-scan="tv.${i}">📷 Quét / Tìm</button>
+      <span><button class="btn scan" data-scan="tv.${i}">${ic('scan-qr-code')}Quét / Tìm</button>
       <button class="btn ghost small danger" data-del-tv="${i}">Xoá</button></span></div>
     <label>Họ, chữ đệm và tên<input data-k="tv.${i}.ten"></label>
     <div class="row">
@@ -157,7 +158,7 @@ function renderSigns() {
     const s = sigs[k] || {};
     return `<div class="sign-row"><div class="who"><b>${label}</b><span class="muted">${s.img || s.ten ? esc(s.ten || '(không in họ tên)') : 'Chưa ký'}</span></div>
       ${s.img ? `<img src="${s.img}" alt="Chữ ký ${label}">` : ''}
-      <button class="btn small" data-sign="${k}">✍ ${s.img ? 'Ký lại' : 'Ký'}</button>
+      <button class="btn small" data-sign="${k}">${ic('pen-line')}${s.img ? 'Ký lại' : 'Ký'}</button>
       ${s.img || s.ten ? `<button class="btn small ghost danger" data-unsign="${k}">Xoá</button>` : ''}</div>`;
   }).join('');
 }
@@ -641,11 +642,11 @@ async function fillPerson(person) {
   scheduleAutosave();
   beep();
   if (scanTarget !== 'auto') {
-    await closeScan(); flash(els); toast('✓ Đã nhận: ' + person.ten, true);
+    await closeScan(); flash(els); toast('Đã nhận: ' + person.ten, true);
     return true;
   }
   if (target === 'td' && $('#auto-self-ch').checked) selfChuHo();
-  toast('✓ ' + slotName(target) + ': ' + person.ten, true);
+  toast(slotName(target) + ': ' + person.ten, true);
   const li = document.createElement('li');
   li.className = 'new';
   li.textContent = `${slotName(target)}: ${person.ten}` + (target === 'td' && $('#auto-self-ch').checked ? ' (chủ hộ)' : '');
@@ -870,7 +871,7 @@ $('#auto-finish').onclick = () => {
   const n = $('#auto-done').children.length;
   closeScan();
   const filled = $$('#tab-form [data-k^="td."], #tab-form [data-k^="ch."], #tab-form [data-k^="tv."]').filter(el => el.value && !el.matches('[data-k$=".qh"]'));
-  if (n) { flash(filled); toast(`✓ Đã nhận ${n} người`, true); }
+  if (n) { flash(filled); toast(`Đã nhận ${n} người`, true); }
 };
 $('#btn-save').onclick = () => { if (confirmComplete('lưu')) { rememberNd(); saveForm(); } };
 $('#btn-docx').onclick = async () => {
@@ -908,7 +909,7 @@ $('#btn-dvc').onclick = async () => {
     // ký tự xuống dòng đặc biệt (U+2028/2029) được viết thành \uXXXX để dòng dữ liệu luôn hợp lệ khi dán vào Console
     const json = JSON.stringify(data).replace(new RegExp(String.fromCharCode(0x2028) + '|' + String.fromCharCode(0x2029), 'g'), c => '\\u' + c.charCodeAt(0).toString(16));
     await navigator.clipboard.writeText(`window.CT01_DATA = ${json};\n${code}`);
-    toast('✓ Đã chép code. Mở trang khai trên DVC, nhấn F12 → Console → dán → Enter', true);
+    toast('Đã chép code. Mở trang khai trên DVC, nhấn F12 → Console → dán → Enter', true);
   } catch { toast('Không chép được code vào bộ nhớ tạm'); }
 };
 window.addEventListener('resize', () => { if ($('#preview-dlg').open) fitPreview(); });
