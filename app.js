@@ -932,6 +932,43 @@ $('#btn-print').onclick = async () => {
   window.print();
   document.title = old;
 };
+// Tải PDF: chụp từng trang đã dựng (đúng như xem trước) rồi ghép thành PDF A4, không qua hộp thoại in nên không sinh trang trắng.
+// shortcut: PDF là ảnh (không bôi chọn được chữ); cần chữ thật thì phải dựng PDF bằng thư viện font.
+$('#btn-pdf').onclick = async () => {
+  const f = readForm(), box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-9999px;top:0';
+  document.body.append(box);
+  try {
+    await renderDocx(await buildDocx(f), box);
+    const pages = [];
+    for (const s of $$('section.docx', box)) {
+      const c = await html2canvas(s, { scale: 2, backgroundColor: '#fff' });
+      pages.push({ w: c.width, h: c.height, data: Uint8Array.from(atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]), ch => ch.charCodeAt(0)) });
+    }
+    download(makePdf(pages), fileName(f) + '.pdf');
+  } catch (e) { console.error(e); toast('Lỗi tạo PDF: ' + e.message); }
+  box.remove();
+};
+function makePdf(pages) { // PDF tối giản: mỗi trang A4 chứa một ảnh JPEG phủ kín
+  const enc = new TextEncoder(), parts = [], offs = [], W = 595.28, H = 841.89;
+  let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, ...body) => { offs[n] = len; put(`${n} 0 obj\n`); body.forEach(put); put('\nendobj\n'); };
+  put('%PDF-1.4\n');
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`);
+  pages.forEach((p, i) => {
+    const o = 3 + i * 3, cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(o, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 ${o + 2} 0 R>>>>/Contents ${o + 1} 0 R>>`);
+    obj(o + 1, `<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+    obj(o + 2, `<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>\nstream\n`, p.data, '\nendstream');
+  });
+  const total = 3 + pages.length * 3, xref = len;
+  put(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let n = 1; n < total; n++) put(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<</Size ${total}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
 $('#preview-close').onclick = () => $('#preview-dlg').close();
 
 /* ---------- Điền lên Cổng dịch vụ công: chép đoạn code (dữ liệu phiếu + dvc-fill.js) để dán vào Console ---------- */
