@@ -199,3 +199,6 @@ section.docx table[style*="margin-left: auto"] { position: relative; left: 50%; 
   #print-area section.docx { margin: 0; box-shadow: none; height: 296mm; min-height: 0 !important; overflow: hidden; break-after: page; page-break-after: always; }
   #print-area section.docx:last-child { break-after: auto; page-break-after: auto; }
 }
+
+#qr-img{display:block;margin:8px auto;width:min(100%,60dvh);aspect-ratio:1;image-rendering:pixelated;background:#fff}
+#qr-cap{text-align:center}

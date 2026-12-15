@@ -562,6 +562,8 @@ async function renderList() {
       <div class="meta">${esc(p.f.td.cc || '')} · cập nhật ${new Date(p.updatedAt).toLocaleString('vi-VN')}<br>${esc((p.f.nd || '').slice(0, 120))}</div>
       <div class="btns">
         <button class="btn small" data-open="${p.id}">Mở</button>
+        <button class="btn small" data-qr="${p.id}">QR</button>
+        <button class="btn small" data-send="${p.id}">Gửi</button>
         <button class="btn small" data-dup="${p.id}">Nhân bản</button>
         <button class="btn small danger" data-delp="${p.id}">Xoá</button>
       </div></div>`).join('') || '<p class="muted">Chưa có phiếu nào.</p>';
@@ -839,6 +841,8 @@ async function scanLoop() {
       try {
         const codes = await det.detect(scanCanvas);
         goneFrames = codes.some(c => c.rawValue === blockedQR) ? 0 : goneFrames + 1;
+        const ck = codes.find(c => c.rawValue.startsWith('CT01|'));
+        if (ck && await acceptChunk(ck.rawValue)) return; // nhận đủ các mã của một phiếu
         const hit = codes.find(c => parseCCCD(c.rawValue) && c.rawValue !== blockedQR);
         if (hit && scanning) {
           blockedQR = hit.rawValue; goneFrames = 0; lastHint = Date.now(); // chưa nhắc ngay sau khi vừa nhận
@@ -848,7 +852,7 @@ async function scanLoop() {
         if (blockedQR && goneFrames === 0 && Date.now() - lastHint > 3000) {
           lastHint = Date.now(); toast('Thẻ này vừa quét xong. Đưa thẻ tiếp theo vào (cùng người thì nhấc thẻ ra rồi đưa lại)');
         }
-        if (codes.length && !codes.some(c => parseCCCD(c.rawValue)) && Date.now() - lastWrong > 3000) { lastWrong = Date.now(); toast('Đã thấy mã QR nhưng không phải mã căn cước'); }
+        if (codes.length && !codes.some(c => parseCCCD(c.rawValue) || c.rawValue.startsWith('CT01|')) && Date.now() - lastWrong > 3000) { lastWrong = Date.now(); toast('Đã thấy mã QR nhưng không phải mã căn cước'); }
       } catch (e) { console.warn(e); }
     }
     await new Promise(r => setTimeout(r, 30));
@@ -880,6 +884,8 @@ document.addEventListener('click', async e => {
   else if (d.scan) openScan(d.scan);
   else if (d.delTv !== undefined) { const f = readForm(); f.tv.splice(+d.delTv, 1); renderTV(f.tv); scheduleAutosave(); }
   else if (d.open) openForm(await db.get('phieu', d.open));
+  else if (d.qr) showQR(await db.get('phieu', d.qr));
+  else if (d.send) sendPhieu(await db.get('phieu', d.send));
   else if (d.dup) {
     const p = await db.get('phieu', d.dup);
     openForm({ ...p, id: undefined, f: { ...p.f, ky: {} } }); current = null; // phiếu nhân bản không mang theo chữ ký cũ
@@ -1051,7 +1057,7 @@ $('#file-import').onchange = async e => {
     const data = JSON.parse(await file.text());
     if (data.app !== 'ct01') throw new Error('Không phải file sao lưu CT01');
     if (!confirm(`Nhập ${data.phieu.length} phiếu và ${data.congdan.length} công dân? Phiếu trùng sẽ được ghi đè.`)) return;
-    for (const p of data.phieu) await db.put('phieu', p);
+    for (const p of data.phieu) { await db.put('phieu', p); await savePeople(p.f); }
     for (const c of data.congdan) await db.put('congdan', c);
     if (data.coQuan) await db.put('settings', data.coQuan, 'coQuan');
     if (data.ndKhac) await db.put('settings', data.ndKhac, 'ndKhac');
@@ -1060,6 +1066,52 @@ $('#file-import').onchange = async e => {
     toast('Đã nhập dữ liệu'); loadSettings();
   } catch (err) { toast('Lỗi nhập: ' + err.message); }
 };
+
+/* ---------- Chuyển phiếu giữa các máy: nút Gửi (file, có chữ ký) và mã QR (chưa ký) ---------- */
+// File cùng dạng với bản sao lưu nên nút "Nhập" nhận được luôn.
+async function sendPhieu(p) {
+  const name = fileName(p.f) + '.ct01.json';
+  const file = new File([JSON.stringify({ app: 'ct01', version: 1, phieu: [p], congdan: [] })], name, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  download(file, name); // máy không có bảng chia sẻ: tải về rồi tự chuyển
+}
+const pipeBytes = async (bytes, S) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+let qrTimer;
+async function showQR(p) {
+  const raw = new TextEncoder().encode(JSON.stringify({ id: p.id, createdAt: p.createdAt, f: { ...p.f, ky: {} } }));
+  const s = btoa(String.fromCharCode(...await pipeBytes(raw, CompressionStream)));
+  const tid = Math.random().toString(36).slice(2, 6), parts = s.match(/.{1,600}/g); // 600 ký tự/mã: đủ thưa để camera đọc từ màn hình
+  const urls = parts.map((c, i) => { const q = qrcode(0, 'M'); q.addData(`CT01|${tid}|${i + 1}|${parts.length}|${c}`); q.make(); return q.createDataURL(6, 8); });
+  let i = 0;
+  const tick = () => { $('#qr-img').src = urls[i]; $('#qr-cap').textContent = `Mã ${i + 1}/${urls.length}${urls.length > 1 ? ': máy kia cần quét đủ, giữ camera trước màn hình' : ''}`; i = (i + 1) % urls.length; };
+  tick(); clearInterval(qrTimer); if (urls.length > 1) qrTimer = setInterval(tick, 1200);
+  $('#qr-dlg').showModal();
+}
+$('#qr-close').onclick = () => $('#qr-dlg').close();
+$('#qr-dlg').addEventListener('close', () => clearInterval(qrTimer));
+let qrGot = { tid: '', parts: {} };
+async function acceptChunk(raw) { // true khi đã nhận đủ và đã nạp phiếu
+  const m = /^CT01\|(\w+)\|(\d+)\|(\d+)\|([A-Za-z0-9+/=]+)$/.exec(raw); if (!m) return false;
+  const [, tid, i, n, data] = m;
+  if (qrGot.tid !== tid) qrGot = { tid, parts: {} };
+  const isNew = !(i in qrGot.parts); qrGot.parts[i] = data;
+  const have = Object.keys(qrGot.parts).length;
+  if (have < +n) { if (isNew) toast(`Đã nhận ${have}/${n} mã`, true); return false; }
+  try {
+    const bin = atob(Array.from({ length: +n }, (_, k) => qrGot.parts[k + 1]).join(''));
+    const d = JSON.parse(new TextDecoder().decode(await pipeBytes(Uint8Array.from(bin, c => c.charCodeAt(0)), DecompressionStream)));
+    if (!d.id || !d.f?.td) throw new Error('mã không đúng dạng phiếu');
+    const old = await db.get('phieu', d.id);
+    const f = { ...d.f, ky: old?.f?.ky || {} }; // mã QR không mang chữ ký: giữ chữ ký đã có trên máy này
+    const p = { id: d.id, createdAt: old?.createdAt || d.createdAt || Date.now(), updatedAt: Date.now(), f };
+    await db.put('phieu', p); await savePeople(f);
+    qrGot = { tid: '', parts: {} };
+    $('#scan-dlg').close(); openForm(p); toast('Đã nhận phiếu: ' + (f.td.ten || ''), true);
+    return true;
+  } catch (e) { qrGot = { tid: '', parts: {} }; toast('Không đọc được phiếu từ mã QR: ' + e.message); return false; }
+}
 
 /* ---------- Khởi động ---------- */
 loadNdOptions().then(newForm);
@@ -1087,10 +1139,36 @@ if (/[?&]debug\b/.test(location.search)) {
       dates: dates.map(p => ({ t: p.textContent, sw: p.scrollWidth, cw: p.clientWidth, lines: p.getClientRects().length, td: Math.round(p.closest('td').getBoundingClientRect().width), fs: cs(p.querySelector('span') || p, 'fontSize'), ff: cs(p.querySelector('span') || p, 'fontFamily').slice(0, 40) })),
     };
     box.remove(); mm.remove();
+    showReport(r);
+  };
+  document.body.append(b);
+  // Thử mở lần lượt từng camera (kể cả camera ảo như NectarLink/Phone Link), xem camera nào có hình
+  const showReport = r => {
     const ta = document.createElement('textarea'); ta.value = JSON.stringify(r, null, 1);
     ta.style.cssText = 'position:fixed;inset:8px;z-index:100000;width:calc(100% - 16px);height:calc(100% - 16px);font:12px monospace;background:#fff;color:#000';
     ta.onclick = () => { ta.select(); navigator.clipboard?.writeText(ta.value).catch(() => {}); };
     document.body.append(ta); ta.select();
   };
-  document.body.append(b);
+  const cb = document.createElement('button');
+  cb.textContent = 'Chẩn đoán camera'; cb.style.cssText = 'position:fixed;top:56px;right:8px;z-index:99999;padding:10px 14px';
+  cb.onclick = async () => {
+    const r = { ua: navigator.userAgent, secure: isSecureContext, cams: [] };
+    try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); } catch (e) { r.permission = e.name + ': ' + e.message; }
+    for (const d of (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput')) {
+      const c = { label: d.label, id: d.deviceId.slice(0, 8) };
+      for (const [name, video] of [['mặc định', { deviceId: { exact: d.deviceId } }], ['1080p', { deviceId: { exact: d.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }]]) {
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ video }), t = s.getVideoTracks()[0];
+          const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = s;
+          const t0 = Date.now(); await Promise.race([v.play().catch(() => { }), new Promise(r => setTimeout(r, 3000))]);
+          await new Promise(r => v.requestVideoFrameCallback ? (v.requestVideoFrameCallback(() => r()), setTimeout(r, 3000)) : setTimeout(r, 1000));
+          c[name] = { size: v.videoWidth + 'x' + v.videoHeight, ready: v.readyState, muted: t.muted, state: t.readyState, ms: Date.now() - t0, fps: t.getSettings().frameRate };
+          s.getTracks().forEach(t => t.stop());
+        } catch (e) { c[name] = e.name + ': ' + e.message; }
+      }
+      r.cams.push(c);
+    }
+    showReport(r);
+  };
+  document.body.append(cb);
 }

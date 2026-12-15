@@ -221,6 +221,14 @@
   <div id="preview-scroll"><div id="preview-area"></div></div>
 </dialog>
 
+<!-- Mã QR chuyển phiếu (chưa ký) sang máy khác -->
+<dialog id="qr-dlg">
+  <div class="dlg-head"><h2>Chuyển phiếu bằng mã QR</h2><button class="btn ghost icon-only" id="qr-close" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <img id="qr-img" alt="Mã QR của phiếu">
+  <p class="muted" id="qr-cap"></p>
+  <p class="muted">Máy kia: mở Quét QR rồi hướng camera vào mã này. Chữ ký không đi theo mã QR, hãy dùng nút Gửi.</p>
+</dialog>
+
 <div id="print-area"></div>
 <div id="toast"></div>
 
@@ -229,6 +237,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.2/dist/docx-preview.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/iife/pure.js"></script>
 <script src="app.js"></script>
 </body>

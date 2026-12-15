@@ -1,7 +1,7 @@
 // Cho app chạy không cần mạng sau lần mở đầu tiên.
 // File của app: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu.
 // Thư viện CDN (đã ghim phiên bản) và phông chữ: dùng bản đã lưu.
-const CACHE = 'ct01-v20';
+const CACHE = 'ct01-v21';
 const FONTS = ['ibm-plex-sans-latin-400', 'ibm-plex-sans-latin-500', 'ibm-plex-sans-latin-600', 'ibm-plex-sans-vietnamese-400', 'ibm-plex-sans-vietnamese-500', 'ibm-plex-sans-vietnamese-600', 'ibm-plex-mono-latin-400', 'ibm-plex-mono-latin-500'].map(n => `fonts/${n}-normal.woff2`);
 const APP = ['./', 'index.html', 'style.css', 'app.js', 'dvc-fill.js', 'manifest.webmanifest', 'icon.svg', 'templates/CT01.docx', ...FONTS];
 const LIBS = [
@@ -10,6 +10,7 @@ const LIBS = [
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
   'https://cdn.jsdelivr.net/npm/docx-preview@0.3.2/dist/docx-preview.min.js',
   'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
   'https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/iife/pure.js',
   'https://cdn.jsdelivr.net/npm/zxing-wasm@1.3.4/dist/reader/zxing_reader.wasm',
 ];
