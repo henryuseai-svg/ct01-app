@@ -75,6 +75,9 @@ def fix_sign(m):
     cells = iter(SIGN_KEYS)
     def cell(c):
         key = next(cells); body = c.group(0)
+        # dòng ngày tháng năm: nới lề 2 bên ô (≈2,5 mm) để không xuống hàng khi chữ số rộng (vd. 2026, 12)
+        body = re.sub(r'(<w:p [^>]*><w:pPr><w:suppressAutoHyphens w:val="0"/>)(<w:jc w:val="center"/>(?:(?!</w:p>).)*?\{\{NGÀY NỘP\}\})',
+                      r'\1<w:ind w:left="-140" w:right="-140"/>\2', body, count=1, flags=re.S)
         paras = list(re.finditer(r'<w:p[ >](?:(?!<w:p[ >]).)*?</w:p>|<w:p [^>]*/>', body, re.S))
         while paras and '<w:t' not in paras[-1].group(0): paras.pop()  # bỏ đoạn trống cuối ô
         end = paras[-1].end()

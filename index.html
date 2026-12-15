@@ -205,7 +205,8 @@
 <dialog id="sign-dlg">
   <div class="dlg-head"><h2 id="sign-title">Ký tên</h2><button class="btn ghost icon-only" id="sign-cancel" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="paper"><canvas id="sign-pad"></canvas><span class="paper-hint">Ký, ghi rõ họ, chữ đệm và tên</span></div>
-  <label>Họ tên in dưới chữ ký (xoá đi nếu viết tay họ tên vào khung ký)<input id="sign-name" autocomplete="off"></label>
+  <div id="sign-who" class="chips" aria-label="Chọn người có trong phiếu"></div>
+  <label>Họ tên in dưới chữ ký: chọn ở trên, nhập tên người khác, hoặc xoá trống nếu viết tay<input id="sign-name" autocomplete="off"></label>
   <div class="sign-btns">
     <button class="btn" id="sign-clear">Ký lại</button>
     <button class="btn primary" id="sign-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Xong</button>

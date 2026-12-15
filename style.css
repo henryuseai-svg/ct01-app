@@ -108,7 +108,15 @@ label.chk input { width: auto; min-height: 0; margin: 0; }
 .sign-row img { height: 44px; max-width: 120px; background: #fff; border: 1px solid var(--line-soft); border-radius: 4px; }
 /* Khoảnh khắc: khung ký là một tờ giấy có đường chấm ký, như dòng chấm trên mẫu in. Nền giấy luôn sáng vì mực ký là đen. */
 .paper { position: relative; background: #fdfcf9; border: 1px solid rgba(0, 0, 0, .12); border-radius: 8px; overflow: hidden; }
-#sign-pad { display: block; width: 100%; aspect-ratio: 5 / 2; touch-action: none; cursor: crosshair; background-image: radial-gradient(circle, rgba(0, 0, 0, .38) 1px, transparent 1.3px); background-size: 8px 8px; background-repeat: repeat-x; background-position: 4px 76%; }
+/* Hộp ký chiếm gần hết màn hình; vùng ký giãn theo chỗ còn lại, ảnh xuất ra được cắt sát nét và đặt vào khung 5:2 */
+#sign-dlg { width: min(1100px, 100vw); height: min(100dvh, 800px); max-height: none; max-width: none; border-radius: 0; padding: 12px; }
+@media (min-width: 900px) { #sign-dlg { border-radius: 16px; } }
+#sign-dlg .paper { flex: 1; min-height: 120px; }
+#sign-who { display: flex; flex-wrap: wrap; gap: 8px; }
+#sign-who:empty { display: none; }
+#sign-who button { height: 32px; padding: 0 12px; border: 1px solid var(--line-soft); border-radius: 16px; background: none; color: var(--text); font: 400 14px/20px var(--font); cursor: pointer; }
+#sign-who button.on { border-color: var(--accent); color: var(--accent); }
+#sign-pad { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; background-image: radial-gradient(circle, rgba(0, 0, 0, .38) 1px, transparent 1.3px); background-size: 8px 8px; background-repeat: repeat-x; background-position: 4px 76%; }
 .paper-hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 400 13px/16px var(--mono); color: rgba(0, 0, 0, .6); pointer-events: none; }
 .sign-btns { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -133,6 +141,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
 #scan-dlg.dragging { outline: 2px dashed var(--ok); outline-offset: -4px; }
 #scan-dlg.dragging::after { content: "Thả ảnh vào đây để quét"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--card) 88%, var(--ok)); color: var(--text); font-size: 20px; line-height: 28px; font-weight: 500; border-radius: 16px; pointer-events: none; }
 .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dlg-head > div { display: flex; gap: 8px; flex-shrink: 0; }
+.dlg-head .btn { white-space: nowrap; }
+.item { overflow-wrap: anywhere; }
+@media (max-width: 480px) { dialog { width: calc(100vw - 8px); max-height: calc(100dvh - 8px); padding: 12px; } #preview-scroll { max-height: calc(100dvh - 80px); } }
 .dlg-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
 
 /* Khoảnh khắc: khung quét. Chỉ còn 4 góc ngắm; nhận được mã thì 4 góc chuyển xanh lục. */

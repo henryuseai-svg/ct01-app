@@ -168,13 +168,45 @@ function openSign(k) {
   const f = readForm();
   $('#sign-title').textContent = 'Ký tên: ' + SIGNERS.find(s => s[0] === k)[1];
   $('#sign-name').value = sigs[k]?.ten ?? (k === 'NKK' ? f.td.ten : k === 'CH' ? f.ch.ten : '') ?? '';
+  // gợi ý họ tên: những người đã có trong phiếu (không trùng)
+  const names = [...new Set([f.td.ten, f.ch.ten, ...f.tv.map(t => t.ten)].filter(Boolean))];
+  $('#sign-who').innerHTML = names.map(n => `<button type="button">${esc(n)}</button>`).join('');
+  markWho();
   $('#sign-dlg').showModal();
-  const c = $('#sign-pad'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  c.width = Math.round(r.width * dpr); c.height = Math.round(r.width * 0.4 * dpr);
-  const g = c.getContext('2d');
-  g.lineWidth = 2.6 * dpr; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#000';
   inked = false;
-  if (sigs[k]?.img) { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, c.width, c.height); inked = true; }; im.src = sigs[k].img; }
+  sizePad(sigs[k]?.img);
+}
+const markWho = () => $$('#sign-who button').forEach(b => b.classList.toggle('on', b.textContent === $('#sign-name').value));
+$('#sign-who').onclick = e => { if (e.target.matches('button')) { $('#sign-name').value = e.target.textContent; markWho(); } };
+$('#sign-name').addEventListener('input', markWho);
+// Đặt kích thước vùng ký theo khung hiện tại (xoay máy cũng gọi lại), giữ nét đã vẽ.
+function sizePad(src) {
+  const c = $('#sign-pad'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext('2d');
+  g.lineWidth = 3 * dpr; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#000';
+  if (!src) return;
+  const im = new Image();
+  im.onload = () => {
+    const s = Math.min(c.width / im.width, c.height / im.height) * 0.9; // vừa khung, không méo
+    g.drawImage(im, (c.width - im.width * s) / 2, (c.height - im.height * s) / 2, im.width * s, im.height * s);
+    inked = true;
+  };
+  im.src = src;
+}
+addEventListener('resize', () => { if ($('#sign-dlg').open) sizePad(inked ? $('#sign-pad').toDataURL() : null); });
+// Cắt sát nét ký, đặt vào khung tỉ lệ 5:2 (cùng tỉ lệ ảnh trong DOCX) để chữ ký to nhất có thể mà không bị méo.
+function padImage() {
+  const c = $('#sign-pad'), { width: w, height: h } = c, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const m = 8 * (devicePixelRatio || 1), sw = x1 - x0 + 1, sh = y1 - y0 + 1;
+  let W = sw + 2 * m, H = sh + 2 * m;
+  if (W / H < 2.5) W = H * 2.5; else H = W / 2.5;
+  const k = Math.min(1, 1000 / W), o = document.createElement('canvas');
+  o.width = Math.round(W * k); o.height = Math.round(H * k);
+  o.getContext('2d').drawImage(c, x0, y0, sw, sh, (W - sw) / 2 * k, (H - sh) / 2 * k, sw * k, sh * k);
+  return o.toDataURL('image/png');
 }
 (() => { // vẽ bằng ngón tay / bút / chuột
   const c = $('#sign-pad'); let last = null;
@@ -192,7 +224,7 @@ $('#sign-clear').onclick = () => { const c = $('#sign-pad'); c.getContext('2d').
 $('#sign-cancel').onclick = () => $('#sign-dlg').close();
 $('#sign-ok').onclick = () => {
   const ten = norm($('#sign-name').value);
-  if (inked || ten) sigs[signKey] = { img: inked ? $('#sign-pad').toDataURL('image/png') : '', ten };
+  if (inked || ten) sigs[signKey] = { img: inked ? padImage() : '', ten };
   else delete sigs[signKey];
   $('#sign-dlg').close();
   renderSigns(); scheduleAutosave();
@@ -312,9 +344,10 @@ async function getTemplate() {
   return templateBuf;
 }
 function ngayNopText(iso) {
-  if (!iso) return 'Ngày ....... tháng ....... năm ..........';
+  const nb = s => s.replace(/ /g, ' '); // dấu cách không ngắt: dòng ngày không bị xuống hàng
+  if (!iso) return nb('Ngày ....... tháng ....... năm ..........');
   const [y, m, d] = iso.split('-');
-  return `Ngày ${d} tháng ${m} năm ${y}`;
+  return nb(`Ngày ${d} tháng ${m} năm ${y}`);
 }
 function templateData(f) {
   const data = {
@@ -586,6 +619,8 @@ function flash(els) {
   if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 
+// Máy quét USB cần con trỏ nằm trong ô nhập; trên màn hình cảm ứng thì bỏ qua để bàn phím không bật lên che camera.
+const focusScanText = () => { if (matchMedia('(pointer: fine)').matches) $('#scan-text').focus(); else document.activeElement?.blur(); };
 const slotName = t => ({ td: 'Người kê khai', ch: 'Chủ hộ' }[t] || 'Thành viên ' + (+t.split('.')[1] + 1));
 function openScan(target) {
   scanTarget = target;
@@ -595,7 +630,7 @@ function openScan(target) {
   $('#auto-done').innerHTML = '';
   $('#scan-text').value = ''; $('#scan-search').value = ''; $('#scan-results').innerHTML = '';
   $('#scan-dlg').showModal();
-  $('#scan-text').focus();
+  focusScanText();
   startCam(); // mở camera ngay, không cần bấm thêm
 }
 // Đóng hộp quét chỉ tạm dừng camera; tắt hẳn sau 3 phút không dùng.
@@ -653,7 +688,7 @@ async function fillPerson(person) {
   $('#auto-done').append(li);
   $('#cam-wrap').classList.add('ok'); setTimeout(() => $('#cam-wrap').classList.remove('ok'), 800);
   $('#scan-text').value = ''; $('#scan-search').value = ''; $('#scan-results').innerHTML = '';
-  $('#scan-text').focus();
+  focusScanText();
   return true;
 }
 function nextSlot() {
