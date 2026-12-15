@@ -34,6 +34,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* iPad/iPhone không tự phóng chữ, nếu không xem trước và bản in bị lệch */
 body { margin: 0; font: 400 16px/24px var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
