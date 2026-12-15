@@ -1028,3 +1028,32 @@ $('#file-import').onchange = async e => {
 loadNdOptions().then(newForm);
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+/* ---------- Chẩn đoán (mở app với ?debug): đo kích thước thật trên máy, chỉ có thông số kỹ thuật, không có dữ liệu cá nhân ---------- */
+if (/[?&]debug\b/.test(location.search)) {
+  const b = document.createElement('button');
+  b.textContent = 'Chẩn đoán'; b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;padding:10px 14px';
+  b.onclick = async () => {
+    const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-9999px;top:0';
+    document.body.append(box);
+    await renderDocx(await buildDocx(readForm()), box);
+    const cs = (e, p) => getComputedStyle(e)[p];
+    const secs = [...box.querySelectorAll('section.docx')];
+    const dates = [...box.querySelectorAll('p')].filter(p => /Ngày\s|Ngày /.test(p.textContent) && p.closest('td'));
+    const mm = document.createElement('div'); mm.style.cssText = 'height:296mm;width:210mm;position:absolute'; document.body.append(mm);
+    const r = {
+      ua: navigator.userAgent, win: [innerWidth, innerHeight], dpr: devicePixelRatio, vv: [visualViewport.width, visualViewport.height, visualViewport.scale],
+      textSizeAdjust: cs(document.documentElement, 'webkitTextSizeAdjust'),
+      fonts: { times: document.fonts.check('11pt "Times New Roman"'), tinos: document.fonts.check('11pt Tinos') },
+      mm296px: mm.offsetHeight + 'x' + mm.offsetWidth,
+      sections: secs.map(s => [s.offsetWidth, s.offsetHeight, cs(s, 'fontFamily').slice(0, 40)]),
+      dates: dates.map(p => ({ t: p.textContent, sw: p.scrollWidth, cw: p.clientWidth, lines: p.getClientRects().length, td: Math.round(p.closest('td').getBoundingClientRect().width), fs: cs(p.querySelector('span') || p, 'fontSize'), ff: cs(p.querySelector('span') || p, 'fontFamily').slice(0, 40) })),
+    };
+    box.remove(); mm.remove();
+    const ta = document.createElement('textarea'); ta.value = JSON.stringify(r, null, 1);
+    ta.style.cssText = 'position:fixed;inset:8px;z-index:100000;width:calc(100% - 16px);height:calc(100% - 16px);font:12px monospace;background:#fff;color:#000';
+    ta.onclick = () => { ta.select(); navigator.clipboard?.writeText(ta.value).catch(() => {}); };
+    document.body.append(ta); ta.select();
+  };
+  document.body.append(b);
+}
