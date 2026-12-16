@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<title>Điền mẫu CT01</title>
+<title>FormApp</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -33,7 +33,7 @@
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
 </svg>
 <header class="topbar">
-  <h1>Tờ khai CT01</h1>
+  <h1>FormApp</h1>
   <nav class="tabs">
     <button data-tab="form" class="active">Phiếu</button>
     <button data-tab="list">Danh sách</button>
@@ -61,14 +61,14 @@
       <div class="card-head"><h2>Người kê khai</h2><button class="btn scan" data-scan="td"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
       <label><span class="no">1</span>Họ, chữ đệm và tên<input data-k="td.ten"></label>
       <div class="row">
+        <label><span class="no">4</span>Số định danh cá nhân<input data-k="td.cc" class="cc" maxlength="12" inputmode="numeric"></label>
         <label><span class="no">2</span>Ngày sinh<input data-k="td.ns" class="date" placeholder="dd/mm/yyyy" inputmode="numeric"></label>
-        <label><span class="no">3</span>Giới tính<select data-k="td.gt"><option></option><option>Nam</option><option>Nữ</option></select></label>
       </div>
-      <label><span class="no">4</span>Số định danh cá nhân<input data-k="td.cc" class="cc" maxlength="12" inputmode="numeric"></label>
       <div class="row">
+        <label><span class="no">3</span>Giới tính<select data-k="td.gt" tabindex="-1"><option></option><option>Nam</option><option>Nữ</option></select></label>
         <label><span class="no">5</span>Số điện thoại<input data-k="td.sdt" inputmode="tel"></label>
-        <label><span class="no">6</span>Email<input data-k="td.email" type="email"></label>
       </div>
+      <label><span class="no">6</span>Email<input data-k="td.email" type="email"></label>
       <label><span class="no">8</span>Mối quan hệ với chủ hộ<input data-k="td.qh" list="dl-qh"></label>
     </div>
 

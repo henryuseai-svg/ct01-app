@@ -78,11 +78,11 @@ function tvHTML(i) {
       <button class="btn ghost small danger" data-del-tv="${i}">Xoá</button></span></div>
     <label>Họ, chữ đệm và tên<input data-k="tv.${i}.ten"></label>
     <div class="row">
+      <label>Số định danh<input data-k="tv.${i}.cc" class="cc" maxlength="12" inputmode="numeric"></label>
       <label>Ngày sinh<input data-k="tv.${i}.ns" class="date" placeholder="dd/mm/yyyy" inputmode="numeric"></label>
-      <label>Giới tính<select data-k="tv.${i}.gt"><option></option><option>Nam</option><option>Nữ</option></select></label>
     </div>
     <div class="row">
-      <label>Số định danh<input data-k="tv.${i}.cc" class="cc" maxlength="12" inputmode="numeric"></label>
+      <label>Giới tính<select data-k="tv.${i}.gt" tabindex="-1"><option></option><option>Nam</option><option>Nữ</option></select></label>
       <label>Quan hệ với chủ hộ<input data-k="tv.${i}.qh" list="dl-qh"></label>
     </div>
   </div>`;

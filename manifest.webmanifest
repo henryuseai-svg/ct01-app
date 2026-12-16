@@ -1,6 +1,6 @@
 {
-  "name": "Điền mẫu CT01",
-  "short_name": "CT01",
+  "name": "FormApp",
+  "short_name": "FormApp",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

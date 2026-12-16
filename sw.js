@@ -1,7 +1,7 @@
 // Cho app chạy không cần mạng sau lần mở đầu tiên.
 // File của app: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu.
 // Thư viện CDN (đã ghim phiên bản) và phông chữ: dùng bản đã lưu.
-const CACHE = 'ct01-v21';
+const CACHE = 'ct01-v22';
 const FONTS = ['ibm-plex-sans-latin-400', 'ibm-plex-sans-latin-500', 'ibm-plex-sans-latin-600', 'ibm-plex-sans-vietnamese-400', 'ibm-plex-sans-vietnamese-500', 'ibm-plex-sans-vietnamese-600', 'ibm-plex-mono-latin-400', 'ibm-plex-mono-latin-500'].map(n => `fonts/${n}-normal.woff2`);
 const APP = ['./', 'index.html', 'style.css', 'app.js', 'dvc-fill.js', 'manifest.webmanifest', 'icon.svg', 'templates/CT01.docx', ...FONTS];
 const LIBS = [
