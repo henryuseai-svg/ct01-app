@@ -31,28 +31,45 @@
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/> <path d="m17 8-5-5-5 5"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/> <path d="M4 12h16"/> <path d="M4 18h16"/></symbol>
+<symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/> <path d="M9 3v18"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/> <path d="M8 12h13"/> <path d="M8 18h13"/> <path d="M3 6h.01"/> <path d="M3 12h.01"/> <path d="M3 18h.01"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10"/> <path d="M18 6h2"/> <path d="M4 12h4"/> <path d="M12 12h8"/> <path d="M4 18h12"/> <circle cx="16" cy="6" r="2"/> <circle cx="10" cy="12" r="2"/> <circle cx="18" cy="18" r="2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/> <circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
 </svg>
+<!-- Điều hướng: màn rộng là thanh bên (thu gọn được), màn hẹp là menu trượt mở bằng nút ☰ -->
+<nav id="side" class="side" aria-label="Điều hướng">
+  <div class="side-head">
+    <button class="btn ghost icon-only" id="btn-rail" aria-label="Thu gọn thanh bên" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-panel-left"/></svg></button>
+    <b class="brand">FormApp</b>
+    <button class="btn ghost icon-only" id="btn-nav-close" aria-label="Đóng menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="tabs">
+    <button data-tab="form" class="active" aria-current="page" title="Phiếu"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span>Phiếu</span></button>
+    <button data-tab="list" title="Danh sách"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Danh sách</span></button>
+    <button data-tab="people" title="Danh bạ"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Danh bạ</span></button>
+    <button data-tab="settings" title="Cài đặt"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Cài đặt</span></button>
+  </div>
+  <p class="side-foot">Dữ liệu chỉ lưu trên máy này</p>
+</nav>
+<div id="scrim" hidden></div>
+
 <header class="topbar">
-  <h1>FormApp</h1>
-  <nav class="tabs">
-    <button data-tab="form" class="active" aria-current="page">Phiếu</button>
-    <button data-tab="list">Danh sách</button>
-    <button data-tab="people">Danh bạ</button>
-    <button data-tab="settings">Cài đặt</button>
-  </nav>
+  <button class="btn ghost icon-only" id="btn-nav" aria-label="Mở menu" aria-controls="side" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <div class="top-title"><h1 id="page-title">Phiếu</h1><span id="form-status">Phiếu mới</span></div>
+  <span class="head-btns" id="form-btns">
+    <button class="btn ghost" id="btn-live" hidden><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Xem trước</button>
+    <button class="btn ghost" id="btn-new" title="Phiếu mới" aria-label="Phiếu mới"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Phiếu mới</span></button>
+    <button class="btn primary" data-scan="auto"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét cả hộ</button>
+  </span>
 </header>
 
 <main>
   <!-- PHIẾU -->
   <section id="tab-form" class="tab active">
-    <div class="form-head">
-      <span id="form-status">Phiếu mới</span>
-      <span class="head-btns">
-        <button class="btn primary" data-scan="auto"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét cả hộ</button>
-        <button class="btn ghost" id="btn-new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Phiếu mới</button>
-      </span>
-    </div>
-    <p class="muted" style="margin:-8px 0 16px"><span class="req" aria-hidden="true">*</span> Mục bắt buộc</p>
+    <p class="muted" style="margin:0 0 12px"><span class="req" aria-hidden="true">*</span> Mục bắt buộc</p>
 
     <div class="card">
       <label>Kính gửi (cơ quan đăng ký cư trú)<input data-k="coQuan"></label>
@@ -74,10 +91,10 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Chủ hộ</h2><button class="btn scan" data-scan="ch"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
-      <button class="btn ghost small" id="btn-self-ch">Người kê khai là chủ hộ</button>
-      <label><span class="no" aria-hidden="true">7</span>Họ, chữ đệm và tên chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="ch.ten"></label>
-      <label><span class="no" aria-hidden="true">9</span>Số định danh cá nhân của chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="ch.cc" class="cc" maxlength="12" inputmode="numeric"></label>
+      <div class="card-head"><h2>Chủ hộ</h2><button class="btn scan" data-scan="ch" id="ch-scan"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
+      <button class="chip" id="btn-self-ch" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Người kê khai là chủ hộ</button>
+      <div id="ch-fields" class="stack"><label><span class="no" aria-hidden="true">7</span>Họ, chữ đệm và tên chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="ch.ten"></label>
+      <label><span class="no" aria-hidden="true">9</span>Số định danh cá nhân của chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="ch.cc" class="cc" maxlength="12" inputmode="numeric"></label></div>
     </div>
 
     <div class="card">
@@ -100,18 +117,23 @@
     </div>
 
     <div class="card">
-      <h2>Chữ ký</h2>
-      <p class="muted">Ký trên màn hình cảm ứng (hoặc bằng chuột). Ô nào không ký thì để trống, in ra ký tay.</p>
+      <div class="card-head"><h2>Chữ ký</h2><span class="muted">Chạm ô để ký · ô trống in ra ký tay</span></div>
       <div id="sign-list"></div>
     </div>
 
     <div class="actions">
       <button class="btn primary" id="btn-save"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>Lưu</button>
-      <button class="btn" id="btn-docx"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>DOCX</button>
-      <button class="btn" id="btn-preview" title="Xem trước / In PDF"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg>PDF</button>
-      <button class="btn" id="btn-send" title="Lưu rồi gửi phiếu (có chữ ký) sang máy khác bằng file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Gửi file</button>
-      <button class="btn" id="btn-qr" title="Lưu rồi hiện mã QR (chưa ký) để máy khác quét"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Mã QR</button>
-      <button class="btn" id="btn-dvc" title="Chép dữ liệu để điền lên Cổng dịch vụ công"><svg class="i" aria-hidden="true"><use href="#i-clipboard-copy"/></svg>DVC</button>
+      <button class="btn" popovertarget="menu-xuat" data-menu="menu-xuat"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Xuất<svg class="i caret" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+      <button class="btn" popovertarget="menu-chuyen" data-menu="menu-chuyen"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Chuyển<svg class="i caret" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+    </div>
+    <div id="menu-xuat" class="menu" popover>
+      <button id="btn-preview"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span>Xem trước, tải PDF, in<small>2 trang A4 đúng bố cục</small></span></button>
+      <button id="btn-docx"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Tải DOCX<small>Mở bằng Word để sửa</small></span></button>
+      <button id="btn-dvc"><svg class="i" aria-hidden="true"><use href="#i-clipboard-copy"/></svg><span>Điền Cổng DVC<small>Chép dữ liệu lên Cổng dịch vụ công</small></span></button>
+    </div>
+    <div id="menu-chuyen" class="menu" popover>
+      <button id="btn-send"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span>Gửi file<small>Có chữ ký · AirDrop, Nearby Share, Zalo…</small></span></button>
+      <button id="btn-qr"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg><span>Mã QR<small>Chưa ký · máy kia quét để nạp phiếu</small></span></button>
     </div>
   </section>
 
@@ -137,7 +159,7 @@
     <div class="card">
       <h2>Điền lên Cổng dịch vụ công</h2>
       <ol class="muted">
-        <li>Trong phiếu, bấm <b>DVC</b>: app chép sẵn đoạn code kèm dữ liệu của phiếu.</li>
+        <li>Trong phiếu, bấm <b>Xuất → Điền Cổng DVC</b>: app chép sẵn đoạn code kèm dữ liệu của phiếu.</li>
         <li>Mở trang khai báo trên Cổng DVC (Thường trú, Tạm trú, Tách hộ, Xác nhận cư trú…), chọn thủ tục và trường hợp.</li>
         <li>Nhấn <b>F12</b> → thẻ <b>Console</b> → dán (Ctrl+V) → <b>Enter</b>. Lần đầu Chrome yêu cầu gõ <code>allow pasting</code> rồi Enter trước khi dán.</li>
         <li>Các ô đã điền có viền xanh. Tự chọn Tỉnh/Xã, kiểm tra lại toàn bộ rồi mới bấm Nộp. Code không tự nộp.</li>
@@ -152,6 +174,11 @@
     </div>
   </section>
 </main>
+
+<aside id="live" aria-label="Xem trước A4" hidden>
+  <div class="live-head"><b>Xem trước A4</b><span class="muted">tự cập nhật khi ngừng gõ</span><button class="btn ghost" id="btn-live-hide">Ẩn</button></div>
+  <div id="live-area"><div id="live-doc"></div></div>
+</aside>
 
 <!-- Quan hệ với chủ hộ: đúng 77 lựa chọn trên Cổng dịch vụ công (để điền khớp), mục hay dùng lên đầu -->
 <datalist id="dl-qh">

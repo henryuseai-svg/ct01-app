@@ -72,10 +72,9 @@ function parseCCCD(raw) {
 let current = null; // phiếu đang mở (null = mới)
 
 function tvHTML(i) {
-  return `<div class="tv" data-tv="${i}">
-    <div class="card-head"><h2>Thành viên ${i + 1}</h2>
-      <span><button class="btn scan" data-scan="tv.${i}">${ic('scan-qr-code')}Quét / Tìm</button>
-      <button class="btn ghost small danger" data-del-tv="${i}">Xoá</button></span></div>
+  return `<details class="tv" data-tv="${i}"><summary class="tv-sum"></summary><div class="tv-body">
+    <div class="tv-btns"><button class="btn scan" data-scan="tv.${i}">${ic('scan-qr-code')}Quét / Tìm</button>
+      <button class="btn ghost small danger" data-del-tv="${i}">Xoá</button></div>
     <label>Họ, chữ đệm và tên<input data-k="tv.${i}.ten"></label>
     <div class="row">
       <label>Số định danh<input data-k="tv.${i}.cc" class="cc" maxlength="12" inputmode="numeric"></label>
@@ -85,13 +84,20 @@ function tvHTML(i) {
       <label>Giới tính<select data-k="tv.${i}.gt" tabindex="-1"><option></option><option>Nam</option><option>Nữ</option></select></label>
       <label>Quan hệ với chủ hộ<input data-k="tv.${i}.qh" list="dl-qh"></label>
     </div>
-  </div>`.replace(/<input /g, '<input autocomplete="off" enterkeyhint="next" ');
+  </div></details>`.replace(/<input /g, '<input autocomplete="off" enterkeyhint="next" ');
 }
 function renderTV(list) {
   $('#tv-list').innerHTML = list.map((_, i) => tvHTML(i)).join('');
   list.forEach((tv, i) => ['ten', 'ns', 'gt', 'cc', 'qh'].forEach(k => { $(`[data-k="tv.${i}.${k}"]`).value = tv[k] || ''; }));
+  $$('#tv-list .tv').forEach((d, i) => { d.open = !list[i].ten && !list[i].cc; tvSum(d); }); // người đã có thông tin thì thu gọn
   $('#tv-count').textContent = `${list.length}/${MAX_TV}`;
   $('#btn-add-tv').hidden = list.length >= MAX_TV;
+}
+// Dòng tóm tắt thành viên: tên, quan hệ · ngày sinh; chấm đỏ + chữ nếu còn thiếu
+function tvSum(d) {
+  const v = k => norm($(`[data-k$=".${k}"]`, d).value), miss = [['ten', 'tên'], ['cc', 'số định danh'], ['ns', 'ngày sinh'], ['qh', 'quan hệ']].filter(([k]) => !v(k)).map(x => x[1]);
+  $('.tv-sum', d).innerHTML = `<span class="dot${miss.length ? ' warn' : ''}"></span><span class="who"><b>${esc(v('ten') || 'Thành viên ' + (+d.dataset.tv + 1))}</b>
+    <small${miss.length ? ' class="warn"' : ''}>${esc(miss.length ? 'Thiếu ' + miss.join(', ') : [v('qh'), v('ns')].join(' · '))}</small></span>${ic('chevron-right')}`;
 }
 function readForm() {
   const f = { td: {}, ch: {}, tv: [] };
@@ -111,10 +117,12 @@ function fillForm(f) {
     el.value = (b ? f[a]?.[b] : f[a]) || '';
   });
   $('#nd-thon-wrap').hidden = !ND_THON.includes(f.ndLoai);
+  markCh(!!f.td?.ten && f.ch?.ten === f.td.ten && f.ch?.cc === f.td.cc && f.td.qh === 'Chủ hộ');
   renderTV(f.tv || []);
   sigs = structuredClone(f.ky || {});
   renderSigns();
   validateAll();
+  queueLive(300);
 }
 
 /* ---------- Nội dung đề nghị theo loại thủ tục ---------- */
@@ -156,10 +164,9 @@ let sigs = {}; // { NKK: { img: dataURL PNG, ten }, ... }
 function renderSigns() {
   $('#sign-list').innerHTML = SIGNERS.map(([k, label]) => {
     const s = sigs[k] || {};
-    return `<div class="sign-row"><div class="who"><b>${label}</b><span class="muted">${s.img || s.ten ? esc(s.ten || '(không in họ tên)') : 'Chưa ký'}</span></div>
-      ${s.img ? `<img src="${s.img}" alt="Chữ ký ${label}">` : ''}
-      <button class="btn small" data-sign="${k}">${ic('pen-line')}${s.img ? 'Ký lại' : 'Ký'}</button>
-      ${s.img || s.ten ? `<button class="btn small ghost danger" data-unsign="${k}">Xoá</button>` : ''}</div>`;
+    return `<div class="sig${s.img ? ' done' : ''}"><button class="sig-pad" data-sign="${k}" aria-label="${s.img ? 'Ký lại' : 'Ký'}: ${label}">${s.img ? `<img src="${s.img}" alt="">` : `${ic('pen-line')}Chạm để ký`}</button>
+      <div class="sig-meta"><div><b>${label}</b><span>${s.img || s.ten ? esc(s.ten || '(không in họ tên)') : 'Chưa ký'}</span></div>
+      ${s.img || s.ten ? `<button class="btn ghost icon-only danger" data-unsign="${k}" aria-label="Xoá chữ ký ${label}">${ic('x')}</button>` : ''}</div></div>`;
   }).join('');
 }
 let signKey = null, inked = false;
@@ -296,7 +303,7 @@ function missingFields(f) {
 }
 function markMissing(miss) {
   $$('#tab-form .missing').forEach(unmiss);
-  miss.forEach(m => { const el = $(`[data-k="${m.key}"]`); if (el) { el.classList.add('missing'); setErr(el, 'Chưa nhập'); } });
+  miss.forEach(m => { const el = $(`[data-k="${m.key}"]`); if (el) { el.classList.add('missing'); setErr(el, 'Chưa nhập'); el.closest('details')?.setAttribute('open', ''); } });
 }
 // Trả về true nếu được phép tiếp tục (đủ thông tin, hoặc người dùng đồng ý dù thiếu)
 function confirmComplete(action) {
@@ -312,6 +319,7 @@ function confirmComplete(action) {
 /* ---------- Tự động lưu khi phiếu đã đủ thông tin ---------- */
 let lastSavedJSON = null, autoTimer = null;
 function scheduleAutosave() {
+  queueLive();
   clearTimeout(autoTimer);
   autoTimer = setTimeout(async () => {
     const f = readForm();
@@ -556,8 +564,7 @@ function fixVmlLines(el) {
     svg.replaceWith(line);
   });
 }
-function fitPreview() {
-  const area = $('#preview-area'), box = $('#preview-scroll');
+function fitPreview(area = $('#preview-area'), box = $('#preview-scroll')) {
   const sec = $('section.docx', area); if (!sec) return;
   area.style.zoom = 1;
   area.style.zoom = Math.min(1, (box.clientWidth - 20) / sec.offsetWidth);
@@ -689,13 +696,15 @@ async function fillPerson(person) {
   }
   const els = setPerson(target, person);
   els.forEach(unmiss);
+  if (target === 'td' && chOn()) selfChuHo();
+  if (target.startsWith('tv.')) tvSum($(`[data-tv="${target.split('.')[1]}"]`));
   scheduleAutosave();
   beep();
   if (scanTarget !== 'auto') {
     await closeScan(); flash(els); toast('Đã nhận: ' + person.ten, true);
     return true;
   }
-  if (target === 'td' && $('#auto-self-ch').checked) selfChuHo();
+  if (target === 'td' && ($('#auto-self-ch').checked || chOn())) selfChuHo();
   toast(slotName(target) + ': ' + person.ten, true);
   const li = document.createElement('li');
   li.className = 'new';
@@ -722,9 +731,12 @@ function selfChuHo() {
   $('[data-k="ch.cc"]').value = $('[data-k="td.cc"]').value;
   $('[data-k="td.qh"]').value = 'Chủ hộ';
   ['ch.ten', 'ch.cc', 'td.qh'].forEach(k => unmiss($(`[data-k="${k}"]`)));
+  markCh(true);
   validateAll();
   scheduleAutosave();
 }
+const chOn = () => $('#btn-self-ch').getAttribute('aria-pressed') === 'true';
+function markCh(on) { $('#btn-self-ch').setAttribute('aria-pressed', on); $('#ch-fields').hidden = $('#ch-scan').hidden = on; }
 async function startCam(deviceId) {
   clearTimeout(idleTimer);
   $('#scan-cam').hidden = true;
@@ -872,10 +884,46 @@ async function scanLoop() {
   }
 }
 
-/* ---------- Tabs ---------- */
+/* ---------- Điều hướng ---------- */
+const wide = matchMedia('(min-width: 1024px)');
+function nav(open) {
+  $('#side').classList.toggle('open', open); $('#scrim').hidden = !open;
+  $('#btn-nav').setAttribute('aria-expanded', open);
+  if (open) $('#side .tabs .active').focus();
+  else if (document.activeElement?.closest('#side') && !wide.matches) $('#btn-nav').focus();
+}
+// Thanh bên thu gọn thành dải biểu tượng: tự bật khi màn dưới 1280 (để còn chỗ cho trang A4), người dùng chọn thì nhớ
+function layout() {
+  const pref = lsGet('ct01-rail'), rail = pref === null ? innerWidth < 1280 : pref === '1';
+  document.body.classList.toggle('rail', rail);
+  $('#btn-rail').setAttribute('aria-expanded', !rail); $('#btn-rail').ariaLabel = rail ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên';
+  const room = wide.matches && innerWidth - (rail ? 72 : 232) - 460 >= 480, form = $('#tab-form').classList.contains('active');
+  const on = room && form && lsGet('ct01-live') !== '0';
+  if (on && $('#live').hidden) queueLive(0);
+  $('#live').hidden = !on; document.body.classList.toggle('live-on', on);
+  $('#btn-live').hidden = !room || !form || on;
+}
+let liveTimer = null, liveSeq = 0;
+function queueLive(ms = 1000) {
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(async () => {
+    if ($('#live').hidden) return;
+    const seq = ++liveSeq, box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:-9999px;top:0'; // dựng ngoài màn hình rồi mới thay, để trang không nháy trắng
+    document.body.append(box);
+    try {
+      await renderDocx(await buildDocx(readForm()), box);
+      if (seq === liveSeq) { $('#live-doc').replaceChildren(...box.children); fitPreview($('#live-doc'), $('#live-area')); }
+    } catch (e) { console.warn(e); } finally { box.remove(); }
+  }, ms);
+}
+const TITLES = { form: 'Phiếu', list: 'Danh sách phiếu', people: 'Danh bạ', settings: 'Cài đặt' };
 function showTab(name) {
   $$('.tabs button').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   $$('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  $('#page-title').textContent = TITLES[name];
+  $('#form-btns').hidden = $('#form-status').hidden = name !== 'form';
+  nav(false); layout(); scrollTo(0, 0);
   if (name === 'list') renderList();
   if (name === 'people') renderPeople();
   if (name === 'settings') loadSettings();
@@ -892,6 +940,7 @@ async function loadSettings() {
 /* ---------- Gắn sự kiện ---------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  b.closest('[popover]')?.hidePopover();
   const d = b.dataset;
   if (d.tab) showTab(d.tab);
   else if (d.scan) openScan(d.scan);
@@ -916,7 +965,13 @@ $('#nd-thon').addEventListener('input', composeNd);
 
 $('#btn-new').onclick = () => newForm();
 $('#btn-add-tv').onclick = () => { const f = readForm(); if (f.tv.length < MAX_TV) { f.tv.push({}); renderTV(f.tv); $(`[data-k="tv.${f.tv.length - 1}.ten"]`).focus(); } };
-$('#btn-self-ch').onclick = selfChuHo;
+$('#btn-self-ch').onclick = () => {
+  if (!chOn()) return selfChuHo();
+  markCh(false); // tắt: xoá phần đã chép để nhập chủ hộ khác
+  ['ch.ten', 'ch.cc'].forEach(k => { $(`[data-k="${k}"]`).value = ''; });
+  if ($('[data-k="td.qh"]').value === 'Chủ hộ') $('[data-k="td.qh"]').value = '';
+  scheduleAutosave();
+};
 $('#auto-self-ch').onchange = e => {
   const f = readForm();
   if (e.target.checked && (f.td.ten || f.td.cc) && !f.ch.ten && !f.ch.cc) selfChuHo();
@@ -1003,7 +1058,14 @@ $('#btn-dvc').onclick = async () => {
     toast('Đã chép code. Mở trang khai trên DVC, nhấn F12 → Console → dán → Enter', true);
   } catch { toast('Không chép được code vào bộ nhớ tạm'); }
 };
-window.addEventListener('resize', () => { if ($('#preview-dlg').open) fitPreview(); });
+window.addEventListener('resize', () => { if ($('#preview-dlg').open) fitPreview(); layout(); if (!$('#live').hidden) fitPreview($('#live-doc'), $('#live-area')); });
+$('#btn-nav').onclick = () => nav(true);
+$('#btn-nav-close').onclick = $('#scrim').onclick = () => nav(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#side').classList.contains('open')) nav(false); });
+$('#btn-rail').onclick = () => { lsSet('ct01-rail', document.body.classList.contains('rail') ? '0' : '1'); layout(); };
+$('#btn-live').onclick = () => { lsSet('ct01-live', '1'); layout(); };
+$('#btn-live-hide').onclick = () => { lsSet('ct01-live', '0'); layout(); };
+layout();
 
 $('#tab-form').addEventListener('input', e => {
   const el = e.target;
@@ -1015,6 +1077,8 @@ $('#tab-form').addEventListener('input', e => {
   if (el.classList.contains('date')) el.value = fmtDateInput(el.value);
   if (el.classList.contains('invalid')) validate(el);
   if (el.value) unmiss(el);
+  if (chOn() && /^td\.(ten|cc)$/.test(el.dataset.k)) selfChuHo();
+  const tv = el.closest('.tv'); if (tv) tvSum(tv);
   scheduleAutosave();
 });
 $('#tab-form').addEventListener('change', scheduleAutosave);
