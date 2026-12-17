@@ -1089,6 +1089,8 @@ async function showQR(p) {
   tick(); clearInterval(qrTimer); if (urls.length > 1) qrTimer = setInterval(tick, 1200);
   $('#qr-dlg').showModal();
 }
+$('#btn-send').onclick = async () => { if (await saveForm()) sendPhieu(current); };
+$('#btn-qr').onclick = async () => { if (await saveForm()) showQR(current); };
 $('#qr-close').onclick = () => $('#qr-dlg').close();
 $('#qr-dlg').addEventListener('close', () => clearInterval(qrTimer));
 let qrGot = { tid: '', parts: {} };
