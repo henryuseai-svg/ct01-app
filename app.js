@@ -1090,6 +1090,15 @@ $('#tab-form').addEventListener('keydown', e => { // Enter = sang ô kế tiếp
   if (n) { e.preventDefault(); n.focus(); }
 });
 $('#tab-form').addEventListener('focusout', e => { if (e.target.matches('input.cc, input.date')) validate(e.target); });
+// Họ tên, tên thôn: gõ xong (rời ô) thì viết hoa chữ cái đầu mỗi tiếng: "nguyễn văn a" -> "Nguyễn Văn A"
+const capWords = s => s.toLocaleLowerCase('vi').replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('vi'));
+console.assert(capWords('nguyễn VĂN  ánh') === 'Nguyễn Văn  Ánh' && capWords('thôn 3') === 'Thôn 3');
+document.addEventListener('focusout', e => {
+  const el = e.target;
+  if (!el.matches('[data-k$="ten"], #nd-thon, #sign-name') || capWords(el.value) === el.value) return;
+  el.value = capWords(el.value);
+  el.dispatchEvent(new Event('input', { bubbles: true })); // để tự lưu, chép sang chủ hộ, ghép nội dung thôn chạy lại
+});
 
 $('#scan-close').onclick = () => closeScan();
 $('#scan-dlg').addEventListener('close', pauseCam);
