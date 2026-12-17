@@ -255,7 +255,7 @@ function setPerson(target, person) {
   const pre = target + '.';
   const filled = [];
   const set = (k, v) => { const el = $(`[data-k="${pre}${k}"]`); if (el && v) { el.value = v; filled.push(el); } };
-  set('ten', person.ten); set('cc', person.cc);
+  set('ten', person.ten && capWords(person.ten)); set('cc', person.cc); // tên trên thẻ in hoa -> viết hoa chữ đầu như khi gõ tay
   if (target !== 'ch') { set('ns', person.ns); set('gt', person.gt); }
   if (target === 'td') set('sdt', person.sdt);
   validateAll();
