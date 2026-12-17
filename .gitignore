@@ -4,3 +4,13 @@
 # Bản sao lưu từ app: chứa dữ liệu công dân, KHÔNG đưa lên git
 *saoluu_CT01*.json
 saoluu_*.json
+
+# Kho đồng bộ: dữ liệu, chứng chỉ, khoá riêng KHÔNG đưa lên git
+kho/node_modules/
+kho/data/
+kho/*.pem
+kho/*.key
+kho/*.crt
+kho/*.srl
+kho/package-lock.json
+kho/cauhinh.sh

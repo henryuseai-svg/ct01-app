@@ -166,6 +166,14 @@
       </ol>
     </div>
     <div class="card">
+      <h2>Kho đồng bộ (LG V35)</h2>
+      <p class="muted">Nối vào kho thì phiếu và danh bạ tự đồng bộ giữa các máy qua Tailscale. Mất mạng vẫn làm bình thường, có mạng lại tự khớp.</p>
+      <label>Địa chỉ kho<input id="kho-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://100.x.y.z:5984/ct01"></label>
+      <label>Mật khẩu kho<input id="kho-pw" type="password" autocomplete="off"></label>
+      <button class="btn primary" id="btn-kho">Nối kho</button>
+      <p id="kho-status" class="muted" role="status"></p>
+    </div>
+    <div class="card">
       <h2>Sao lưu dữ liệu</h2>
       <p class="muted">Dữ liệu chỉ nằm trong trình duyệt của thiết bị này. Hãy sao lưu thường xuyên; xoá dữ liệu trình duyệt sẽ mất phiếu.</p>
       <button class="btn" id="btn-export"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Xuất file sao lưu</button>
@@ -269,6 +277,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/iife/pure.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pouchdb@9.0.0/dist/pouchdb.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{
+  "name": "ct01-kho",
+  "private": true,
+  "description": "Kho đồng bộ CT01 (chạy trên LG V35 bằng Termux)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express-pouchdb": "4.2.0",
+    "pouchdb-node": "9.0.0"
+  }
+}

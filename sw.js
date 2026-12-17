@@ -1,7 +1,7 @@
 // Cho app chạy không cần mạng sau lần mở đầu tiên.
 // File của app: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu.
 // Thư viện CDN (đã ghim phiên bản) và phông chữ: dùng bản đã lưu.
-const CACHE = 'ct01-v28';
+const CACHE = 'ct01-v29';
 const FONTS = ['ibm-plex-sans-latin-400', 'ibm-plex-sans-latin-500', 'ibm-plex-sans-latin-600', 'ibm-plex-sans-vietnamese-400', 'ibm-plex-sans-vietnamese-500', 'ibm-plex-sans-vietnamese-600', 'ibm-plex-mono-latin-400', 'ibm-plex-mono-latin-500'].map(n => `fonts/${n}-normal.woff2`);
 const APP = ['./', 'index.html', 'style.css', 'app.js', 'dvc-fill.js', 'manifest.webmanifest', 'icon.svg', 'templates/CT01.docx', ...FONTS];
 const LIBS = [
@@ -11,6 +11,7 @@ const LIBS = [
   'https://cdn.jsdelivr.net/npm/docx-preview@0.3.2/dist/docx-preview.min.js',
   'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/pouchdb@9.0.0/dist/pouchdb.min.js',
   'https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/iife/pure.js',
   'https://cdn.jsdelivr.net/npm/zxing-wasm@1.3.4/dist/reader/zxing_reader.wasm',
 ];
@@ -31,7 +32,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
     }).catch(() => caches.match(req, { ignoreSearch: true })));
-  } else {
+  } else if (new URL(req.url).host === 'cdn.jsdelivr.net') { // chỉ thư viện CDN; yêu cầu tới kho đồng bộ đi thẳng mạng
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;

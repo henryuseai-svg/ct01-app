@@ -29,12 +29,60 @@ function tx(store, mode, fn) {
     t.onerror = () => rej(t.error);
   }));
 }
-const db = {
+// Kho cũ (IndexedDB 'ct01'): chỉ còn đọc để chuyển sang PouchDB một lần; giữ nguyên làm bản dự phòng.
+const oldDb = {
   all: s => tx(s, 'readonly', st => st.getAll()),
+  keys: s => tx(s, 'readonly', st => st.getAllKeys()),
   get: (s, k) => tx(s, 'readonly', st => st.get(k)),
-  put: (s, v, k) => tx(s, 'readwrite', st => k === undefined ? st.put(v) : st.put(v, k)),
-  del: (s, k) => tx(s, 'readwrite', st => st.delete(k)),
 };
+
+/* ---------- PouchDB: lưu trong máy, tự đồng bộ với kho trên LG V35 khi đã nối ---------- */
+const pdb = new PouchDB('ct01-p');
+const KEYS = { phieu: 'id', congdan: 'cc' };
+const did = (s, k) => s + '/' + k;
+async function upd(_id, fn) { // đọc-sửa-ghi; thử lại khi bản đồng bộ vừa ghi chen vào (409)
+  for (;;) {
+    const cur = await pdb.get(_id).catch(e => { if (e.status === 404) return { _id }; throw e; });
+    const doc = fn(cur); if (!doc) return;
+    try { return await pdb.put(doc); } catch (e) { if (e.status !== 409) throw e; }
+  }
+}
+const raw = {
+  all: async s => (await pdb.allDocs({ include_docs: true, startkey: s + '/', endkey: s + '/￰' })).rows.map(r => r.doc.v),
+  get: (s, k) => pdb.get(did(s, k)).then(d => d.v, e => { if (e.status === 404) return undefined; throw e; }),
+  put: (s, v, k) => upd(did(s, k ?? v[KEYS[s]]), d => ({ ...d, v })),
+  del: (s, k) => upd(did(s, k), d => d._rev && { ...d, _deleted: true }),
+};
+const dbReady = (async () => {
+  if (localStorage.getItem('ct01-pouch')) return;
+  for (const s of ['phieu', 'congdan']) for (const v of await oldDb.all(s)) await raw.put(s, v);
+  for (const k of await oldDb.keys('settings')) await raw.put('settings', await oldDb.get('settings', k), k);
+  localStorage.setItem('ct01-pouch', '1');
+})().catch(e => toast('Chưa chuyển được dữ liệu cũ, sẽ thử lại lần mở sau: ' + e.message));
+// Mọi lệnh đọc/ghi chờ chuyển dữ liệu cũ xong
+const db = Object.fromEntries(Object.entries(raw).map(([n, f]) => [n, async (...a) => { await dbReady; return f(...a); }]));
+
+let syncH;
+const khoStatus = t => { $('#kho-status').textContent = t; };
+function startSync() {
+  syncH?.cancel(); syncH = null;
+  const k = JSON.parse(localStorage.getItem('ct01-kho') || 'null');
+  $('#kho-url').value = k?.url || ''; $('#kho-pw').value = k?.pw || '';
+  if (!k) return khoStatus('Chưa nối kho: dữ liệu chỉ nằm trên máy này.');
+  const at = () => new Date().toLocaleTimeString('vi-VN');
+  khoStatus('Đang kết nối kho…');
+  const remote = new PouchDB(k.url, { auth: { username: 'ct01', password: k.pw } });
+  syncH = pdb.sync(remote, { live: true, retry: true, back_off_function: d => Math.min(d * 2 || 1000, 15000) }) // mặc định chờ tới 10 phút
+    .on('active', () => khoStatus('Đang đồng bộ…'))
+    // sync() có retry không báo lỗi mạng qua 'paused' -> hỏi thẳng kho
+    .on('paused', () => remote.info().then(() => khoStatus('Đã đồng bộ lúc ' + at()),
+      () => khoStatus('Không tới được kho, sẽ tự đồng bộ khi có lại (kiểm tra Tailscale và điện thoại kho)')))
+    .on('change', i => { if (i.direction !== 'pull') return;
+      const tab = $('.tab.active')?.id;
+      if (tab === 'tab-list') renderList(); else if (tab === 'tab-people') renderPeople();
+      loadNdOptions(); })
+    .on('error', e => khoStatus('Lỗi kho: ' + (e.status === 401 ? 'sai mật khẩu' : e.message || e.status)));
+}
 
 /* ---------- Tiện ích ---------- */
 function toast(msg, ok = false) {
@@ -1137,6 +1185,12 @@ $('#scan-search').addEventListener('input', async e => {
 $('#list-search').addEventListener('input', renderList);
 $('#people-search').addEventListener('input', renderPeople);
 
+$('#btn-kho').onclick = () => {
+  const url = $('#kho-url').value.trim().replace(/\/+$/, ''), pw = $('#kho-pw').value;
+  if (url && !/^https:\/\/.+\/ct01$/.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) return toast('Địa chỉ kho phải dạng https://…/ct01');
+  url ? localStorage.setItem('ct01-kho', JSON.stringify({ url, pw })) : localStorage.removeItem('ct01-kho');
+  startSync();
+};
 $('#btn-save-settings').onclick = async () => { await db.put('settings', norm($('#set-coquan').value), 'coQuan'); toast('Đã lưu cài đặt'); };
 $('#btn-export').onclick = async () => {
   const data = { app: 'ct01', version: 1, exportedAt: new Date().toISOString(),
@@ -1220,6 +1274,8 @@ async function acceptChunk(raw) { // true khi đã nhận đủ và đã nạp p
 /* ---------- Khởi động ---------- */
 loadNdOptions().then(newForm);
 navigator.storage?.persist?.();
+dbReady.then(startSync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && syncH) startSync(); }); // máy ngủ dậy: nối lại kho ngay
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 /* ---------- Chẩn đoán (mở app với ?debug): đo kích thước thật trên máy, chỉ có thông số kỹ thuật, không có dữ liệu cá nhân ---------- */
