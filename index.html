@@ -35,7 +35,7 @@
 <header class="topbar">
   <h1>FormApp</h1>
   <nav class="tabs">
-    <button data-tab="form" class="active">Phiếu</button>
+    <button data-tab="form" class="active" aria-current="page">Phiếu</button>
     <button data-tab="list">Danh sách</button>
     <button data-tab="people">Danh bạ</button>
     <button data-tab="settings">Cài đặt</button>
@@ -52,6 +52,7 @@
         <button class="btn ghost" id="btn-new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Phiếu mới</button>
       </span>
     </div>
+    <p class="muted" style="margin:-8px 0 16px"><span class="req" aria-hidden="true">*</span> Mục bắt buộc</p>
 
     <div class="card">
       <label>Kính gửi (cơ quan đăng ký cư trú)<input data-k="coQuan"></label>
@@ -59,37 +60,37 @@
 
     <div class="card">
       <div class="card-head"><h2>Người kê khai</h2><button class="btn scan" data-scan="td"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
-      <label><span class="no">1</span>Họ, chữ đệm và tên<input data-k="td.ten"></label>
+      <label><span class="no" aria-hidden="true">1</span>Họ, chữ đệm và tên<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="td.ten"></label>
       <div class="row">
-        <label><span class="no">4</span>Số định danh cá nhân<input data-k="td.cc" class="cc" maxlength="12" inputmode="numeric"></label>
-        <label><span class="no">2</span>Ngày sinh<input data-k="td.ns" class="date" placeholder="dd/mm/yyyy" inputmode="numeric"></label>
+        <label><span class="no" aria-hidden="true">4</span>Số định danh cá nhân<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="td.cc" class="cc" maxlength="12" inputmode="numeric"></label>
+        <label><span class="no" aria-hidden="true">2</span>Ngày sinh<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="td.ns" class="date" placeholder="dd/mm/yyyy" inputmode="numeric"></label>
       </div>
       <div class="row">
-        <label><span class="no">3</span>Giới tính<select data-k="td.gt" tabindex="-1"><option></option><option>Nam</option><option>Nữ</option></select></label>
-        <label><span class="no">5</span>Số điện thoại<input data-k="td.sdt" inputmode="tel"></label>
+        <label><span class="no" aria-hidden="true">3</span>Giới tính<b class="req" aria-hidden="true"> *</b><select aria-required="true" data-k="td.gt" tabindex="-1"><option></option><option>Nam</option><option>Nữ</option></select></label>
+        <label><span class="no" aria-hidden="true">5</span>Số điện thoại<input data-k="td.sdt" inputmode="tel"></label>
       </div>
-      <label><span class="no">6</span>Email<input data-k="td.email" type="email"></label>
-      <label><span class="no">8</span>Mối quan hệ với chủ hộ<input data-k="td.qh" list="dl-qh"></label>
+      <label><span class="no" aria-hidden="true">6</span>Email<input data-k="td.email" type="email"></label>
+      <label><span class="no" aria-hidden="true">8</span>Mối quan hệ với chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="td.qh" list="dl-qh"></label>
     </div>
 
     <div class="card">
       <div class="card-head"><h2>Chủ hộ</h2><button class="btn scan" data-scan="ch"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Quét / Tìm</button></div>
       <button class="btn ghost small" id="btn-self-ch">Người kê khai là chủ hộ</button>
-      <label><span class="no">7</span>Họ, chữ đệm và tên chủ hộ<input data-k="ch.ten"></label>
-      <label><span class="no">9</span>Số định danh cá nhân của chủ hộ<input data-k="ch.cc" class="cc" maxlength="12" inputmode="numeric"></label>
+      <label><span class="no" aria-hidden="true">7</span>Họ, chữ đệm và tên chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="ch.ten"></label>
+      <label><span class="no" aria-hidden="true">9</span>Số định danh cá nhân của chủ hộ<b class="req" aria-hidden="true"> *</b><input aria-required="true" data-k="ch.cc" class="cc" maxlength="12" inputmode="numeric"></label>
     </div>
 
     <div class="card">
-      <h2><span class="no">10</span>Nội dung đề nghị</h2>
+      <h2><span class="no" aria-hidden="true">10</span>Nội dung đề nghị</h2>
       <div class="row">
         <label>Loại thủ tục<select data-k="ndLoai" id="nd-loai"></select></label>
         <label id="nd-thon-wrap" hidden>Thôn<input data-k="ndThon" id="nd-thon" list="dl-thon" placeholder="Tên thôn" autocomplete="off"></label>
       </div>
-      <label>Nội dung (tự điền theo loại thủ tục, sửa được)<textarea data-k="nd" rows="3"></textarea></label>
+      <label>Nội dung (tự điền theo loại thủ tục, sửa được)<b class="req" aria-hidden="true"> *</b><textarea aria-required="true" data-k="nd" rows="3"></textarea></label>
     </div>
 
     <div class="card">
-      <div class="card-head"><h2><span class="no">11</span>Thành viên cùng thay đổi</h2><span id="tv-count" class="muted"></span></div>
+      <div class="card-head"><h2><span class="no" aria-hidden="true">11</span>Thành viên cùng thay đổi</h2><span id="tv-count" class="muted"></span></div>
       <div id="tv-list"></div>
       <button class="btn ghost" id="btn-add-tv"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Thêm thành viên</button>
     </div>
@@ -108,9 +109,9 @@
       <button class="btn primary" id="btn-save"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>Lưu</button>
       <button class="btn" id="btn-docx"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>DOCX</button>
       <button class="btn" id="btn-preview" title="Xem trước / In PDF"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg>PDF</button>
-      <button class="btn" id="btn-send" title="Lưu rồi gửi phiếu (có chữ ký) sang máy khác bằng file">Gửi</button>
-      <button class="btn" id="btn-qr" title="Lưu rồi hiện mã QR (chưa ký) để máy khác quét">QR</button>
-      <button class="btn" id="btn-dvc"title="Chép dữ liệu để điền lên Cổng dịch vụ công"><svg class="i" aria-hidden="true"><use href="#i-clipboard-copy"/></svg>DVC</button>
+      <button class="btn" id="btn-send" title="Lưu rồi gửi phiếu (có chữ ký) sang máy khác bằng file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Gửi file</button>
+      <button class="btn" id="btn-qr" title="Lưu rồi hiện mã QR (chưa ký) để máy khác quét"><svg class="i" aria-hidden="true"><use href="#i-scan-qr-code"/></svg>Mã QR</button>
+      <button class="btn" id="btn-dvc" title="Chép dữ liệu để điền lên Cổng dịch vụ công"><svg class="i" aria-hidden="true"><use href="#i-clipboard-copy"/></svg>DVC</button>
     </div>
   </section>
 

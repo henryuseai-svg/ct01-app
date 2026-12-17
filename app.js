@@ -85,7 +85,7 @@ function tvHTML(i) {
       <label>Giới tính<select data-k="tv.${i}.gt" tabindex="-1"><option></option><option>Nam</option><option>Nữ</option></select></label>
       <label>Quan hệ với chủ hộ<input data-k="tv.${i}.qh" list="dl-qh"></label>
     </div>
-  </div>`;
+  </div>`.replace(/<input /g, '<input autocomplete="off" enterkeyhint="next" ');
 }
 function renderTV(list) {
   $('#tv-list').innerHTML = list.map((_, i) => tvHTML(i)).join('');
@@ -136,7 +136,7 @@ function composeNd() {
   if (!loai) return;
   const thon = norm($('#nd-thon').value).replace(/^thôn\s+/i, '');
   nd.value = ND_THON.includes(loai) ? loai + (thon ? ` tại thôn ${thon}` : '') : loai;
-  nd.classList.remove('missing');
+  unmiss(nd);
 }
 // Ghi nhớ nội dung "Khác" và tên thôn để lần sau chọn lại (chỉ khi người dùng bấm Lưu/DOCX/PDF, không theo từng phím gõ)
 async function rememberNd() {
@@ -254,11 +254,20 @@ function setPerson(target, person) {
   validateAll();
   return filled;
 }
+// Lỗi hiện thành chữ ngay dưới ô (và đọc được bằng trình đọc màn hình), không chỉ đổi màu viền
+function setErr(el, msg) {
+  let m = el.nextElementSibling?.classList.contains('err') ? el.nextElementSibling : null;
+  if (!m && msg) { m = document.createElement('span'); m.className = 'err'; m.id = 'err-' + (el.dataset.k || Math.random().toString(36).slice(2)); m.setAttribute('role', 'alert'); el.after(m); }
+  if (m) m.textContent = msg;
+  if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', m.id); } else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+}
+function unmiss(el) { if (el.classList.contains('missing')) { el.classList.remove('missing'); setErr(el, ''); } }
 function validate(el) {
-  let ok = true;
-  if (el.classList.contains('cc')) ok = !el.value || /^\d{12}$/.test(el.value);
-  if (el.classList.contains('date')) ok = !el.value || /^\d{2}\/\d{2}\/\d{4}$/.test(el.value);
+  let ok = true, msg = '';
+  if (el.classList.contains('cc')) { ok = !el.value || /^\d{12}$/.test(el.value); msg = 'Số định danh gồm đúng 12 chữ số'; }
+  if (el.classList.contains('date')) { ok = !el.value || /^\d{2}\/\d{2}\/\d{4}$/.test(el.value); msg = 'Nhập ngày theo dạng dd/mm/yyyy'; }
   el.classList.toggle('invalid', !ok);
+  setErr(el, ok ? (el.classList.contains('missing') ? 'Chưa nhập' : '') : msg);
   return ok;
 }
 const validateAll = () => $$('#tab-form input.cc, #tab-form input.date').map(validate).every(Boolean);
@@ -286,8 +295,8 @@ function missingFields(f) {
   return miss;
 }
 function markMissing(miss) {
-  $$('#tab-form .missing').forEach(el => el.classList.remove('missing'));
-  miss.forEach(m => $(`[data-k="${m.key}"]`)?.classList.add('missing'));
+  $$('#tab-form .missing').forEach(unmiss);
+  miss.forEach(m => { const el = $(`[data-k="${m.key}"]`); if (el) { el.classList.add('missing'); setErr(el, 'Chưa nhập'); } });
 }
 // Trả về true nếu được phép tiếp tục (đủ thông tin, hoặc người dùng đồng ý dù thiếu)
 function confirmComplete(action) {
@@ -295,7 +304,9 @@ function confirmComplete(action) {
   markMissing(miss);
   if (!miss.length) return true;
   const list = miss.slice(0, 15).map(m => '• ' + m.label).join('\n') + (miss.length > 15 ? `\n… và ${miss.length - 15} mục khác` : '');
-  return confirm(`Phiếu còn thiếu ${miss.length} thông tin bắt buộc (đã tô đỏ):\n\n${list}\n\nVẫn tiếp tục ${action}?`);
+  const go = confirm(`Phiếu còn thiếu ${miss.length} thông tin bắt buộc (đã tô đỏ):\n\n${list}\n\nVẫn tiếp tục ${action}?`);
+  if (!go) $(`[data-k="${miss[0].key}"]`)?.focus(); // quay lại đúng ô thiếu đầu tiên
+  return go;
 }
 
 /* ---------- Tự động lưu khi phiếu đã đủ thông tin ---------- */
@@ -677,7 +688,7 @@ async function fillPerson(person) {
     if (!target) { toast('Đã đủ ' + MAX_TV + ' thành viên'); return false; }
   }
   const els = setPerson(target, person);
-  els.forEach(el => el.classList.remove('missing'));
+  els.forEach(unmiss);
   scheduleAutosave();
   beep();
   if (scanTarget !== 'auto') {
@@ -710,7 +721,7 @@ function selfChuHo() {
   $('[data-k="ch.ten"]').value = $('[data-k="td.ten"]').value;
   $('[data-k="ch.cc"]').value = $('[data-k="td.cc"]').value;
   $('[data-k="td.qh"]').value = 'Chủ hộ';
-  ['ch.ten', 'ch.cc', 'td.qh'].forEach(k => $(`[data-k="${k}"]`).classList.remove('missing'));
+  ['ch.ten', 'ch.cc', 'td.qh'].forEach(k => unmiss($(`[data-k="${k}"]`)));
   validateAll();
   scheduleAutosave();
 }
@@ -863,7 +874,7 @@ async function scanLoop() {
 
 /* ---------- Tabs ---------- */
 function showTab(name) {
-  $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.tabs button').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   $$('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
   if (name === 'list') renderList();
   if (name === 'people') renderPeople();
@@ -999,14 +1010,21 @@ $('#tab-form').addEventListener('input', e => {
   if (el.classList.contains('cc')) {
     el.value = el.value.replace(/\D/g, '').slice(0, 12);
     const gt = $(`[data-k="${el.dataset.k.replace(/cc$/, 'gt')}"]`); // người kê khai, thành viên (chủ hộ không có ô giới tính)
-    if (gt && genderFromCC(el.value)) { gt.value = genderFromCC(el.value); gt.classList.remove('missing'); }
+    if (gt && genderFromCC(el.value)) { gt.value = genderFromCC(el.value); unmiss(gt); }
   }
   if (el.classList.contains('date')) el.value = fmtDateInput(el.value);
   if (el.classList.contains('invalid')) validate(el);
-  if (el.value) el.classList.remove('missing');
+  if (el.value) unmiss(el);
   scheduleAutosave();
 });
 $('#tab-form').addEventListener('change', scheduleAutosave);
+$$('#tab-form input').forEach(i => { i.autocomplete = 'off'; i.enterKeyHint = 'next'; }); // thông tin công dân: không để trình duyệt gợi ý dữ liệu cũ
+$('#tab-form').addEventListener('keydown', e => { // Enter = sang ô kế tiếp (ô có danh sách gợi ý thì để Enter chọn gợi ý)
+  if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT' || e.target.list) return;
+  const f = $$('#tab-form input, #tab-form select, #tab-form textarea').filter(x => x.tabIndex >= 0 && x.offsetParent);
+  const n = f[f.indexOf(e.target) + 1];
+  if (n) { e.preventDefault(); n.focus(); }
+});
 $('#tab-form').addEventListener('focusout', e => { if (e.target.matches('input.cc, input.date')) validate(e.target); });
 
 $('#scan-close').onclick = () => closeScan();
