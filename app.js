@@ -553,10 +553,12 @@ function fitPreview() {
 }
 
 /* ---------- Danh sách phiếu ---------- */
+let listItems = [];
 async function renderList() {
   const q = fold($('#list-search').value);
   const items = (await db.all('phieu')).sort((a, b) => b.updatedAt - a.updatedAt)
     .filter(p => !q || fold([p.f.td.ten, p.f.td.cc, p.f.ch.ten, p.f.nd].join(' ')).includes(q));
+  listItems = items; // để nút Gửi lấy phiếu ngay, không await (bảng chia sẻ cần mở ngay trong lượt chạm)
   $('#list-items').innerHTML = items.map(p => `<div class="item">
       <b>${esc(p.f.td.ten || '(chưa có tên)')}</b>
       <div class="meta">${esc(p.f.td.cc || '')} · cập nhật ${new Date(p.updatedAt).toLocaleString('vi-VN')}<br>${esc((p.f.nd || '').slice(0, 120))}</div>
@@ -885,7 +887,7 @@ document.addEventListener('click', async e => {
   else if (d.delTv !== undefined) { const f = readForm(); f.tv.splice(+d.delTv, 1); renderTV(f.tv); scheduleAutosave(); }
   else if (d.open) openForm(await db.get('phieu', d.open));
   else if (d.qr) showQR(await db.get('phieu', d.qr));
-  else if (d.send) sendPhieu(await db.get('phieu', d.send));
+  else if (d.send) sendPhieu(listItems.find(p => p.id === d.send));
   else if (d.dup) {
     const p = await db.get('phieu', d.dup);
     openForm({ ...p, id: undefined, f: { ...p.f, ky: {} } }); current = null; // phiếu nhân bản không mang theo chữ ký cũ
@@ -1071,11 +1073,12 @@ $('#file-import').onchange = async e => {
 // File cùng dạng với bản sao lưu nên nút "Nhập" nhận được luôn.
 async function sendPhieu(p) {
   const name = fileName(p.f) + '.ct01.json';
-  const file = new File([JSON.stringify({ app: 'ct01', version: 1, phieu: [p], congdan: [] })], name, { type: 'application/json' });
+  const file = new File([JSON.stringify({ app: 'ct01', version: 1, phieu: [p], congdan: [] })], name, { type: 'text/plain' }); // text/plain: loại file mà bảng chia sẻ của Chrome Android/iOS chắc chắn nhận
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; toast('Không mở được bảng chia sẻ (' + e.name + '), tải file về thay thế'); }
   }
   download(file, name); // máy không có bảng chia sẻ: tải về rồi tự chuyển
+  toast('Đã tải file về máy: ' + name + '. Chuyển file này sang máy kia rồi bấm Nhập ở tab Cài đặt', true);
 }
 const pipeBytes = async (bytes, S) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
 let qrTimer;
@@ -1089,8 +1092,16 @@ async function showQR(p) {
   tick(); clearInterval(qrTimer); if (urls.length > 1) qrTimer = setInterval(tick, 1200);
   $('#qr-dlg').showModal();
 }
-$('#btn-send').onclick = async () => { if (await saveForm()) sendPhieu(current); };
-$('#btn-qr').onclick = async () => { if (await saveForm()) showQR(current); };
+// Không await trước navigator.share: điện thoại/iPad chỉ cho mở bảng chia sẻ ngay trong lượt chạm, chờ lưu xong là bị từ chối.
+function phieuNow() {
+  if (!validateAll()) { toast('Có ô nhập sai định dạng (tô đỏ)'); return null; }
+  const f = readForm(), now = Date.now();
+  current = current ? { ...current, f, updatedAt: now } : { id: newId(), createdAt: now, updatedAt: now, f };
+  saveForm(true); // lưu chạy nền; saveForm đọc `current` ngay lập tức nên không lệch
+  return current;
+}
+$('#btn-send').onclick = () => { const p = phieuNow(); if (p) sendPhieu(p); };
+$('#btn-qr').onclick = () => { const p = phieuNow(); if (p) showQR(p); };
 $('#qr-close').onclick = () => $('#qr-dlg').close();
 $('#qr-dlg').addEventListener('close', () => clearInterval(qrTimer));
 let qrGot = { tid: '', parts: {} };
