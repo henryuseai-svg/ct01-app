@@ -76,7 +76,7 @@ function startSync() {
     .on('active', () => khoStatus('Đang đồng bộ…'))
     // sync() có retry không báo lỗi mạng qua 'paused' -> hỏi thẳng kho
     .on('paused', () => remote.info().then(() => khoStatus('Đã đồng bộ lúc ' + at()),
-      () => khoStatus('Không tới được kho, sẽ tự đồng bộ khi có lại (kiểm tra Tailscale và điện thoại kho)')))
+      e => khoStatus(e.status === 401 ? 'Lỗi kho: sai mật khẩu' : 'Không tới được kho, sẽ tự đồng bộ khi có lại (kiểm tra Tailscale và điện thoại kho)' + (e.message ? ' — ' + e.message : ''))))
     .on('change', i => { if (i.direction !== 'pull') return;
       const tab = $('.tab.active')?.id;
       if (tab === 'tab-list') renderList(); else if (tab === 'tab-people') renderPeople();
@@ -1186,7 +1186,7 @@ $('#list-search').addEventListener('input', renderList);
 $('#people-search').addEventListener('input', renderPeople);
 
 $('#btn-kho').onclick = () => {
-  const url = $('#kho-url').value.trim().replace(/\/+$/, ''), pw = $('#kho-pw').value;
+  const url = $('#kho-url').value.trim().replace(/\/+$/, ''), pw = $('#kho-pw').value.trim();
   if (url && !/^https:\/\/.+\/ct01$/.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) return toast('Địa chỉ kho phải dạng https://…/ct01');
   url ? localStorage.setItem('ct01-kho', JSON.stringify({ url, pw })) : localStorage.removeItem('ct01-kho');
   startSync();
