@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const PouchDB = require('pouchdb-node');
 
-const { MATKHAU, HOST = '0.0.0.0', PORT = '5984', ORIGIN = 'https://henryuseai-svg.github.io', CERT, KEY } = process.env;
+const { MATKHAU, HOST = '0.0.0.0', PORT = '5984', ORIGIN = 'https://henryuseai-svg.github.io,http://127.0.0.1:8765', CERT, KEY } = process.env;
 if (!MATKHAU || MATKHAU.length < 12) { console.error('Cần đặt MATKHAU (ít nhất 12 ký tự)'); process.exit(1); }
 const DATA = path.join(__dirname, 'data') + path.sep;
 fs.mkdirSync(DATA, { recursive: true });
