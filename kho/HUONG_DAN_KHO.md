@@ -25,7 +25,6 @@ Nếu Termux báo không có lệnh `openssl`, gõ thêm `pkg install openssl-to
 Tạo file cấu hình bằng lệnh `nano cauhinh.sh` với nội dung dưới đây. Thay địa chỉ IP và đặt mật khẩu riêng dài ít nhất 12 ký tự. Lưu file bằng Ctrl+O, Enter, rồi thoát bằng Ctrl+X.
 ```sh
 MATKHAU='mat-khau-rieng-cua-ban'
-HOST=100.x.y.z
 PORT=5984
 CERT=kho.crt
 KEY=kho.key
@@ -51,6 +50,10 @@ Trên mỗi máy, mở app và vào **Cài đặt → Kho đồng bộ**:
 - Mật khẩu kho: mật khẩu đã đặt ở `cauhinh.sh`
 
 Bấm **Nối kho**. Nếu Chrome hỏi cho phép truy cập thiết bị trong mạng cục bộ, chọn **Cho phép**. Dòng trạng thái sẽ hiện "Đã đồng bộ lúc …".
+
+Kho chỉ nhận máy trong Tailscale (địa chỉ 100.x); máy khác cùng Wi-Fi bị chặn.
+
+Nếu Tailscale trên V35 báo "Relay server unavailable" và các máy không tới được kho: Tailscale đang đi qua 4G mà mạng 4G chặn máy chủ trung chuyển. Tắt dữ liệu di động để V35 dùng Wi-Fi.
 
 ## Lưu ý an toàn
 - **Pin:** cắm sạc 24/24 làm pin chóng chai và có thể phồng. Nên dùng ổ cắm hẹn giờ (ví dụ sạc 2 tiếng, nghỉ 4 tiếng). Đặt máy nơi thoáng, trên bề mặt không cháy. Định kỳ xem lưng máy có bị phồng không. Thấy phồng thì rút sạc và ngừng dùng.

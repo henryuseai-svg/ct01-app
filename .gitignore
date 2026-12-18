@@ -14,3 +14,4 @@ kho/*.crt
 kho/*.srl
 kho/package-lock.json
 kho/cauhinh.sh
+kho/matkhau-kho.txt
